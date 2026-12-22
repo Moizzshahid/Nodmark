@@ -1,10 +1,33 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
 
 export default function NewDeal() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [owner, setOwner] = useState(false);
+  const [chat, setChat] = useState("");
+  const [reading, setReading] = useState(false);
+
+  async function askAi(method: "GET" | "POST") {
+    const token = (await db.auth.getSession()).data.session?.access_token;
+    return fetch("/api/ai", { method, headers: { authorization: `Bearer ${token}` }, body: method === "POST" ? JSON.stringify({ chat }) : undefined });
+  }
+  useEffect(() => { askAi("GET").then((r) => r.json()).then((d) => setOwner(d.allowed)).catch(() => {}); }, []);
+
+  async function fill() {
+    setReading(true); setError("");
+    try {
+      const res = await askAi("POST");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      for (const k of ["client_name", "work", "currency", "price", "advance", "due_date", "revisions"]) {
+        const el = document.querySelector<HTMLInputElement>(`[name="${k}"]`);
+        if (el && data[k] !== undefined && data[k] !== "") el.value = String(data[k]);
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not read the chat."); }
+    setReading(false);
+  }
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -18,6 +41,11 @@ export default function NewDeal() {
 
   return (<form onSubmit={save}>
     <h1>New deal</h1>
+    {owner && <div>
+      <label>Paste your chat<textarea rows={5} value={chat} maxLength={8000} onChange={(e) => setChat(e.target.value)} /></label>
+      <button type="button" className="light" onClick={fill} disabled={reading || !chat.trim()}>{reading ? "Reading…" : "Fill the form"}</button>
+      <p><small>Check every field before saving.</small></p>
+    </div>}
     <label>Client name<input name="client_name" required maxLength={80} /></label>
     <label>What you will deliver<textarea name="work" rows={4} required maxLength={2000} /></label>
     <label>Currency<select name="currency"><option value="USD">USD (international client)</option><option value="PKR">PKR (local client)</option></select></label>
