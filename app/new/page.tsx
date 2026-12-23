@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
+import { Shell } from "../ui";
 
 export default function NewDeal() {
   const [error, setError] = useState("");
@@ -39,7 +40,7 @@ export default function NewDeal() {
     else location.assign("/");
   }
 
-  return (<form onSubmit={save}>
+  return (<Shell><form onSubmit={save}>
     <h1>New deal</h1>
     {owner && <div>
       <label>Paste your chat<textarea rows={5} value={chat} maxLength={8000} onChange={(e) => setChat(e.target.value)} /></label>
@@ -55,5 +56,5 @@ export default function NewDeal() {
     <label>Revisions included<input name="revisions" type="number" min="0" max="50" defaultValue="2" required /></label>
     {error && <p className="err">{error}</p>}
     <button disabled={busy}>{busy ? "Saving…" : "Save deal"}</button>
-  </form>);
+  </form></Shell>);
 }

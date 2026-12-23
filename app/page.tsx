@@ -1,25 +1,46 @@
 "use client";
 import { useEffect, useState } from "react";
 import { db, money } from "@/lib/db";
+import { Shell, useDeals, label, total, due, late, sums, whatsapp } from "./ui";
 
-const label: Record<string, string> = { waiting: "Waiting for client", confirmed: "Confirmed", disputed: "Client says something is wrong" };
+function Dashboard() {
+  const { deals, error } = useDeals();
+  const [filter, setFilter] = useState("all");
+  const [q, setQ] = useState("");
+  if (!deals) return <Shell><p>{error || "Loading…"}</p></Shell>;
+  const tests: Record<string, (d: any) => boolean> = { all: () => true, waiting: (d) => d.status !== "confirmed", owed: (d) => due(d) > 0, late, paid: (d) => d.status === "confirmed" && due(d) === 0 };
+  const shown = deals.filter((d) => tests[filter](d) && (d.client_name + d.work).toLowerCase().includes(q.toLowerCase()));
+  const extras = deals.flatMap((d) => d.extras).filter((e: any) => e.status === "waiting").length;
+  return (<Shell>
+    <div className="top"><h1>Overview</h1><a className="btn" href="/new">New deal</a></div>
+    <div className="stats">
+      <div className="hero"><span>Money to collect</span><b>{sums(deals)}</b></div>
+      <div><span>Late payments</span><b>{deals.filter(late).length}</b></div>
+      <div><span>Waiting for a yes</span><b>{deals.filter((d) => d.status !== "confirmed").length}</b></div>
+      <div><span>Extras pending</span><b>{extras}</b></div>
+    </div>
+    {deals.length === 0 ? <article className="empty"><h2>Add your first deal</h2><p>Use a job you are discussing now. It takes about a minute, then you send your client the link.</p><a className="btn" href="/new">Create a deal</a></article> : <>
+      <div className="tools">
+        <input aria-label="Search" placeholder="Search client or work" value={q} onChange={(e) => setQ(e.target.value)} />
+        {[["all", "All"], ["waiting", "Waiting"], ["owed", "Owes you"], ["late", "Late"], ["paid", "Paid"]].map(([k, t]) => <button key={k} className={filter === k ? "" : "light"} onClick={() => setFilter(k)}>{t}</button>)}
+      </div>
+      <div className="list">
+        {shown.map((d) => <a key={d.id} href={"/deals/" + d.id} className="row">
+          <span><b>{d.client_name}</b><small>{d.work.slice(0, 70)}</small></span>
+          <span className={"tag " + (late(d) ? "late" : d.status)}>{late(d) ? "Late" : label[d.status]}</span>
+          <span className="num"><b>{money(total(d), d.currency)}</b><small>{d.status === "confirmed" ? (due(d) ? money(due(d), d.currency) + " left" : "Paid") : "due " + d.due_date}</small></span>
+        </a>)}
+        {shown.length === 0 && <p>Nothing matches.</p>}
+      </div>
+    </>}
+  </Shell>);
+}
 
 export default function Home() {
-  const [deals, setDeals] = useState<any[] | null>(null);
   const [signedIn, setSignedIn] = useState<boolean>();
-  const [error, setError] = useState("");
-
-  async function load() {
-    const { data } = await db.auth.getSession();
-    setSignedIn(!!data.session);
-    if (!data.session) return;
-    const res = await db.from("deals").select("*").order("created_at", { ascending: false });
-    if (res.error) setError("Could not load your deals. Refresh to try again.");
-    else setDeals(res.data);
-  }
   useEffect(() => {
-    load();
-    const { data } = db.auth.onAuthStateChange((e) => { if (e === "SIGNED_IN") setTimeout(load); });
+    db.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data } = db.auth.onAuthStateChange((e) => { if (e === "SIGNED_IN") setSignedIn(true); });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -39,39 +60,20 @@ export default function Home() {
         </div>
         <p className="fine">Made in Karachi by Azonix</p>
       </section>
-      <aside aria-label="Example of a confirmed deal">
+      <aside aria-label="How a deal moves">
         <div className="slip">
-          <p className="fine">An example deal</p>
-          <h2>Logo and brand sheet for Sara’s bakery</h2>
-          <dl>
-            <dt>Price</dt><dd>$450</dd>
-            <dt>Advance</dt><dd>$150</dd>
-            <dt>Delivery</dt><dd>12 January</dd>
-            <dt>Revisions</dt><dd>2 rounds</dd>
-          </dl>
-          <div className="sign">Sara Ahmed</div>
-          <p className="stamp">Confirmed by client</p>
+          <h2>One deal, start to paid</h2>
+          <ol className="steps">
+            <li><b>Terms sent</b><span>Price, date and revisions in one link</span></li>
+            <li><b>Client confirms</b><span>No account needed</span></li>
+            <li><b>Extra work approved</b><span>New price agreed before you start</span></li>
+            <li><b>Fully paid</b><span>You always see what is left</span></li>
+          </ol>
         </div>
-        <p className="quote">When “one small change” shows up, you both know what was agreed.</p>
+        <p className="quote">Stop doing “one small change” for free.</p>
       </aside>
     </div>
   );
 
-  return (<>
-    <h1>Your deals</h1>
-    <a className="btn" href="/new">New deal</a>
-    <button className="light" onClick={async () => { await db.auth.signOut(); location.reload(); }}>Sign out</button>
-    {error && <p className="err">{error}</p>}
-    {deals?.length === 0 && <p>No deals yet. Start with the job you are discussing right now.</p>}
-    {deals?.map((d) => {
-      const link = `${location.origin}/c/${d.token}`;
-      return (<article key={d.id}>
-        <b>{d.client_name}</b> · {money(d.price, d.currency)}
-        <div>{label[d.status]} · due {d.due_date} · advance {money(d.advance, d.currency)}</div>
-        {d.client_note && <p>“{d.client_note}”</p>}
-        <a className="btn" target="_blank" rel="noreferrer" href={"https://wa.me/?text=" + encodeURIComponent("Please check and confirm our deal: " + link)}>Send on WhatsApp</a>
-        <button className="light" onClick={() => navigator.clipboard.writeText(link)}>Copy link</button>
-      </article>);
-    })}
-  </>);
+  return <Dashboard />;
 }
