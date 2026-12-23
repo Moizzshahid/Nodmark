@@ -1,6 +1,7 @@
 "use client";
 import { useParams } from "next/navigation";
 import { db, money } from "@/lib/db";
+import { Tools } from "./tools";
 import { Shell, useDeals, label, total, due, whatsapp } from "../../ui";
 
 export default function Deal() {
@@ -47,12 +48,6 @@ export default function Deal() {
       <button>Save and ask again</button>
     </form>}
     {d.status === "confirmed" && <>
-      <form onSubmit={submit((f) => update({ received: +d.received + +f.amount }))}>
-        <h2>Record a payment</h2>
-        <label>Amount received<input name="amount" type="number" min="0.01" step="0.01" required /></label>
-        <button>Add payment</button>
-        {+d.received < +d.advance && <p className="err">Advance of {m(+d.advance)} is not fully received yet.</p>}
-      </form>
       <article><h2>Revisions</h2>
         <button onClick={() => update({ revisions_used: d.revisions_used + 1 })}>Count a revision</button>
         <button className="light" disabled={!d.revisions_used} onClick={() => update({ revisions_used: d.revisions_used - 1 })}>Undo</button>
@@ -68,5 +63,6 @@ export default function Deal() {
       </form>
     </>}
     {d.status !== "confirmed" && <button className="light" onClick={async () => { if (!d.ok) { d.ok = true; setError("Press Delete again to remove this deal."); return; } await db.from("deals").delete().eq("id", id); location.assign("/"); }}>Delete deal</button>}
+    <Tools deal={d} reload={load} />
   </Shell>);
 }

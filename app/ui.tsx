@@ -32,7 +32,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (<div className="app">
     <nav>
       <a className="brand" href="/"><img src="/icon.svg" alt="" width={30} height={30} />nodmark</a>
-      {link("/", "Overview")}{link("/clients", "Clients")}{link("/new", "New deal")}
+      {link("/", "Overview")}{link("/board", "Task board")}{link("/clients", "Clients")}{link("/reports", "Reports")}{link("/templates", "Templates")}{link("/new", "New deal")}
       <button onClick={async () => { await db.auth.signOut(); location.assign("/"); }}>Sign out</button>
     </nav>
     <div className="page">{children}</div>

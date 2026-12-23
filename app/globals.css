@@ -52,3 +52,12 @@ nav a.brand{color:#fff;display:flex;gap:10px;align-items:center;font:700 22px "B
 .steps li:not(:last-child):after{content:"";position:absolute;left:5px;top:20px;bottom:0;width:2px;background:var(--line)}
 .steps span{display:block;color:var(--soft);font-size:14px}.slip{transform:none;border-radius:14px}
 @media (max-width:820px){.app{grid-template-columns:minmax(0,1fr);align-content:start}nav{flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px}nav a.brand{width:100%;margin:0}nav button{margin:0 0 0 auto}.stats{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr auto}.row .tag{grid-row:2;justify-self:start}}
+
+.page{max-width:1280px;margin:0 auto}
+.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.inline input,.inline select{width:auto;margin:0}.inline input[name=title]{flex:1;min-width:200px}
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.kanban section{background:#EAEEE7;border-radius:12px;padding:12px;min-height:280px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;cursor:grab;overflow-wrap:anywhere}.card small{display:block;color:var(--soft)}.card select{padding:8px}
+.bars{display:flex;gap:10px;align-items:flex-end;text-align:center}.bars div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}.bars i{background:var(--leaf);border-radius:6px 6px 0 0}.bars small{font-size:11px;overflow-wrap:anywhere}
+.invoice table{width:100%;border-collapse:collapse;margin:20px 0}.invoice td,.invoice th{text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}.invoice td+td,.invoice th+th{text-align:right;white-space:nowrap}
+@media (max-width:820px){.kanban{grid-template-columns:1fr}}
+@media print{.invoice{border:0}.invoice a{display:none}}

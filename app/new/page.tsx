@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { Shell } from "../ui";
+import { useRows } from "../data";
 
 export default function NewDeal() {
   const [error, setError] = useState("");
@@ -30,6 +31,12 @@ export default function NewDeal() {
     setReading(false);
   }
 
+  const templates = useRows("templates").rows;
+  function use(id: string) {
+    const t = templates.find((x) => x.id === id);
+    if (t) for (const k of ["work", "currency", "price", "revisions"]) { const el = document.querySelector<HTMLInputElement>(`[name="${k}"]`); if (el) el.value = String(t[k]); }
+  }
+
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -42,6 +49,7 @@ export default function NewDeal() {
 
   return (<Shell><form onSubmit={save}>
     <h1>New deal</h1>
+    {templates.length > 0 && <label>Start from a template<select onChange={(e) => use(e.target.value)}><option value="">Blank</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
     {owner && <div>
       <label>Paste your chat<textarea rows={5} value={chat} maxLength={8000} onChange={(e) => setChat(e.target.value)} /></label>
       <button type="button" className="light" onClick={fill} disabled={reading || !chat.trim()}>{reading ? "Reading…" : "Fill the form"}</button>
