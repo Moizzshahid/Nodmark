@@ -61,3 +61,28 @@ nav a.brand{color:#fff;display:flex;gap:10px;align-items:center;font:700 22px "B
 .invoice table{width:100%;border-collapse:collapse;margin:20px 0}.invoice td,.invoice th{text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}.invoice td+td,.invoice th+th{text-align:right;white-space:nowrap}
 @media (max-width:820px){.kanban{grid-template-columns:1fr}}
 @media print{.invoice{border:0}.invoice a{display:none}}
+
+:root{--bg:#f5f6f8;--card:#fff;--ink:#161922;--soft:#626a78;--line:#e4e6ec;--pine:#1d2233;--leaf:#3a4fd0;--brass:#3a4fd0;--paper:#f5f6f8;--wash:#eef0fb;color-scheme:light}
+:root[data-theme=dark]{--bg:#101218;--paper:#101218;--card:#181b23;--ink:#eceef4;--soft:#9da5b5;--line:#2a2e3a;--pine:#dfe3ff;--leaf:#8b9bff;--brass:#8b9bff;--wash:#232840;color-scheme:dark}
+body{background:var(--bg);font-family:"Schibsted Grotesk",system-ui,sans-serif}
+h1,h2,header a,.brand,.stats b,.quote,nav a.brand{font-family:"Schibsted Grotesk",system-ui,sans-serif}
+h1{font-size:28px}h2{font-size:17px}
+article,form,.list,.stats div,.card,.slip{background:var(--card);color:var(--ink);border-color:var(--line)}
+input,select,textarea,.google{background:var(--card);color:var(--ink);border-color:var(--line)}
+button,.btn{background:var(--leaf);color:var(--card);padding:9px 15px}button:hover,.btn:hover{background:var(--leaf);filter:brightness(1.08)}
+.light,.btn.light,.light:hover{background:var(--wash);color:var(--ink)}
+.google,.google:hover{background:var(--card);color:var(--ink)}
+.app{grid-template-columns:232px minmax(0,1fr)}
+nav{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;gap:2px}
+nav a,nav button{color:var(--soft);padding:8px 11px}nav a.on,nav a:hover,nav button:hover{background:var(--wash);color:var(--ink);filter:none}
+nav a.brand,nav a.brand:hover{color:var(--ink);background:none}nav .find{border:1px solid var(--line);margin-bottom:12px}
+nav h3{font-size:12px;font-weight:500;color:var(--soft);margin:16px 11px 4px}
+.stats{gap:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats div,.stats .hero{border:0;border-right:1px solid var(--line);border-radius:0;background:var(--card);color:var(--ink)}.hero span{color:var(--soft)}
+.kanban section{background:var(--wash)}
+.queue{margin-bottom:24px}.queue .row{grid-template-columns:1fr auto}.queue a.btn{margin:0}
+.days{display:grid;grid-template-columns:repeat(14,minmax(44px,1fr));overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:24px}
+.days div{padding:10px 4px;text-align:center;font-size:13px;color:var(--soft);border-right:1px solid var(--line)}.days b{display:block;font-size:17px;color:var(--ink)}.days i{display:block;height:20px;color:var(--leaf);font-weight:700}
+.palette{position:fixed;inset:0;background:#0007;z-index:20;padding:12vh 16px}.palette>div{max-width:540px;margin:auto;background:var(--card);border-radius:12px;padding:12px;max-height:70vh;overflow:auto}.palette a{display:block;padding:10px;border-radius:8px;color:var(--ink);text-decoration:none}.palette a:hover,.palette a:focus{background:var(--wash)}
+@media(max-width:820px){nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav h3{display:none}nav .find{margin:0}}
+@media print{nav,.palette{display:none}}

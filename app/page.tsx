@@ -10,15 +10,42 @@ function Dashboard() {
   if (!deals) return <Shell><p>{error || "Loading…"}</p></Shell>;
   const tests: Record<string, (d: any) => boolean> = { all: () => true, waiting: (d) => d.status !== "confirmed", owed: (d) => due(d) > 0, late, paid: (d) => d.status === "confirmed" && due(d) === 0 };
   const shown = deals.filter((d) => tests[filter](d) && (d.client_name + d.work).toLowerCase().includes(q.toLowerCase()));
+  const day = (n: number) => { const x = new Date(); x.setDate(x.getDate() + n); return x; };
+  const iso = (x: Date) => x.toLocaleDateString("en-CA");
+  const link = (d: any) => location.origin + "/c/" + d.token;
+  const queue = deals.flatMap((d) => {
+    const open = { href: "/deals/" + d.id, act: "Open" };
+    const send = (text: string, act: string) => ({ href: whatsapp(text + " " + link(d)), act });
+    const out: { key: string; rank: number; who: string; why: string; href: string; act: string }[] = [];
+    const add = (rank: number, why: string, a: { href: string; act: string }) => out.push({ key: d.id + rank, rank, who: d.client_name, why, ...a });
+    if (d.status === "disputed") add(1, "Asked for changes", open);
+    if (late(d)) add(2, money(due(d), d.currency) + " is late", send("Hi, a quick reminder about the remaining payment:", "Send reminder"));
+    if (d.status === "waiting") add(3, "Has not confirmed yet", send("Hi, please check and confirm our deal:", "Follow up"));
+    if (d.extras.some((e: any) => e.status === "waiting")) add(4, "Extra work waiting for approval", send("Hi, please approve the extra work:", "Ask again"));
+    if (d.status === "confirmed" && d.due_date >= iso(day(0)) && d.due_date <= iso(day(3))) add(5, "Deadline on " + d.due_date, open);
+    return out;
+  }).sort((a, b) => a.rank - b.rank);
   const extras = deals.flatMap((d) => d.extras).filter((e: any) => e.status === "waiting").length;
   return (<Shell>
-    <div className="top"><h1>Overview</h1><a className="btn" href="/new">New deal</a></div>
+    <div className="top"><h1>Today</h1><a className="btn" href="/new">New deal</a></div>
     <div className="stats">
       <div className="hero"><span>Money to collect</span><b>{sums(deals)}</b></div>
       <div><span>Late payments</span><b>{deals.filter(late).length}</b></div>
       <div><span>Waiting for a yes</span><b>{deals.filter((d) => d.status !== "confirmed").length}</b></div>
       <div><span>Extras pending</span><b>{extras}</b></div>
     </div>
+    {deals.length > 0 && <>
+      <h2>Do these next ({queue.length})</h2>
+      <div className="list queue">
+        {queue.slice(0, 7).map((t) => <div className="row" key={t.key}><span><b>{t.who}</b><small>{t.why}</small></span><a className="btn light" href={t.href} target={t.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{t.act}</a></div>)}
+        {!queue.length && <p>You are all caught up.</p>}
+      </div>
+      <h2>Deadlines in the next 14 days</h2>
+      <div className="days">
+        {Array.from({ length: 14 }, (_, n) => { const x = day(n); const c = deals.filter((d) => d.due_date === iso(x)); return <div key={n} title={c.map((d) => d.client_name).join(", ")}>{x.toLocaleDateString("en", { weekday: "short" })}<b>{x.getDate()}</b><i>{c.length || ""}</i></div>; })}
+      </div>
+      <h2>All deals</h2>
+    </>}
     {deals.length === 0 ? <article className="empty"><h2>Add your first deal</h2><p>Use a job you are discussing now. It takes about a minute, then you send your client the link.</p><a className="btn" href="/new">Create a deal</a></article> : <>
       <div className="tools">
         <input aria-label="Search" placeholder="Search client or work" value={q} onChange={(e) => setQ(e.target.value)} />
