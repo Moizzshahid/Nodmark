@@ -1,0 +1,212 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Nodmark studio</title>
+<meta name="claude:search" content="A clickable freelance project manager with folders, projects, dense task lists, a board, subtasks, time tracking and a command menu. Sharp keyboard-first design with light and dark settings.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#fff;--side:#f7f7f8;--ink:#1b1c1f;--mute:#6f727a;--line:#e7e8eb;--hi:#eeeff3;--acc:#4650d8;--red:#c93c37;color-scheme:light}
+:root[data-theme=dark]{--bg:#141518;--side:#191a1e;--ink:#e8e9ec;--mute:#8e919a;--line:#292b31;--hi:#23252b;--acc:#8a93ff;--red:#ff7b72;color-scheme:dark}
+*{box-sizing:border-box}:root{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,-apple-system,"Segoe UI",sans-serif}
+#app{display:grid;grid-template-columns:220px minmax(0,1fr) auto;height:100%}
+aside,#main,#panel{overflow:auto}aside{background:var(--side);border-right:1px solid var(--line);padding:10px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 9px}button{cursor:pointer}
+aside button{display:flex;justify-content:space-between;width:100%;background:none;border:0;text-align:left;padding:5px 8px}aside .on,.r:hover,.r.sel{background:var(--hi)}
+h4{margin:14px 8px 3px;font-size:12px;font-weight:500;color:var(--mute)}
+header{display:flex;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}header b{margin-right:auto}
+.g{background:var(--side);padding:6px 14px;font-weight:600;border-bottom:1px solid var(--line)}
+.r{display:flex;gap:10px;align-items:center;padding:7px 14px;border-bottom:1px solid var(--line);cursor:pointer}.r .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m{color:var(--mute)}.late{color:var(--red)}
+.s{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--acc);flex:none;background:conic-gradient(var(--acc) var(--p),transparent 0)}
+.board{display:flex;gap:10px;padding:12px;align-items:flex-start}.col{min-width:210px;flex:1;background:var(--side);border-radius:8px;padding:8px;min-height:240px}
+.c{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px;margin-top:7px;cursor:grab}
+#panel{width:330px;border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:9px}#panel:empty{display:none}
+#pal{position:fixed;inset:0;background:#0006;padding:12vh 12px}#pal[hidden]{display:none}#pal div{max-width:520px;margin:auto;background:var(--bg);border-radius:10px;padding:8px;max-height:65vh;overflow:auto}#pal input{width:100%;padding:9px}
+@media(max-width:760px){#app{display:block;height:auto}aside{border:0}#panel{width:auto;position:fixed;inset:auto 0 0;max-height:70vh;background:var(--bg);border-top:1px solid var(--line)}.board{overflow-x:auto}}
+body{font-size:13.5px}#app{grid-template-columns:236px minmax(0,1fr) auto}aside>b{display:block;font-size:16px;padding:6px 8px 12px}
+.pg{padding:28px clamp(14px,3.5vw,44px);max-width:1120px}.pg h1{font-size:30px;letter-spacing:-.025em;margin:0 0 4px}.pg h3{font-size:14px;margin:28px 0 10px}
+.cover{height:110px;background:linear-gradient(115deg,#2b2f77,#4650d8 55%,#8fb8ff)}.icon{font-size:46px;margin:-52px 0 6px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);box-shadow:0 1px 2px #0000000d;text-align:left}button.card:hover{border-color:var(--acc)}.card big{display:block;font-size:26px;font-weight:650}
+.bar{height:5px;border-radius:9px;background:var(--hi);margin:10px 0 2px}.bar i{display:block;height:5px;border-radius:9px;background:var(--acc)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--mute)}
+.props{display:grid;grid-template-columns:110px minmax(0,260px);gap:7px;margin:14px 0}.doc{width:100%;min-height:180px;border:0;resize:vertical;font-size:14.5px;line-height:1.7;padding:0}
+.f{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.pill{border-radius:20px;padding:2px 9px;background:var(--hi)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}.cal>div{min-height:88px;border:solid var(--line);border-width:0 1px 1px 0;padding:5px}.cal .r{padding:2px 4px;font-size:11.5px;border:0;background:var(--hi);border-radius:4px;margin-top:3px}
+:root{--side:#f6f6f9}aside button{border-radius:7px}aside .on{background:var(--bg)!important;box-shadow:0 1px 3px #0000001c;font-weight:600}
+.card{border-radius:14px;box-shadow:0 1px 2px #0000000a,0 8px 24px -18px #0000004d}button{transition:background .12s,border-color .12s}button:hover{border-color:var(--acc)}
+.hero{background:#181a3a;color:#fff;border-radius:18px;padding:24px 26px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:14px}.hero h1{margin:0}.hero big{display:block;font-size:30px;font-weight:650}.hero span{color:#b9bdf5}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-top:12px}.two h3{margin:0 0 10px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.donut{width:120px;height:120px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(transparent 56%,#000 57%);mask:radial-gradient(transparent 56%,#000 57%)}
+.bars{display:flex;gap:8px;height:120px;align-items:flex-end;text-align:center}.bars>div{flex:1}.bars i{display:block;background:var(--acc);border-radius:5px 5px 2px 2px;min-height:3px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;overflow-x:auto}.pipe>div{background:var(--side);border-radius:12px;padding:10px}.pipe .card{margin-top:8px}
+svg.lucide{width:15px;height:15px;vertical-align:-3px;pointer-events:none;stroke-width:1.75}.icon svg{width:44px;height:44px;background:var(--bg);border-radius:12px;padding:8px;border:1px solid var(--line)}h1{font-weight:650}button,input,select{border-radius:8px;min-height:30px}td,th{padding:11px 8px}input[type=checkbox]{min-height:0}</style></head><body><div id="app"><aside></aside><section id="main"></section><section id="panel"></section></div><div id="pal" hidden><div><input placeholder="Search tasks or type a new one"><section></section></div></div>
+<script type="text/app">
+const K="nodmark-v2",ST=["Backlog","To do","In progress","Client review","Done"],PR=["No priority","Low","Medium","High","Urgent"];
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
+const mk=(id,p,t,s,pr,d)=>({id,p,t,s,pr,due:day(d),notes:"",subs:[],sec:0,run:0});
+let S={theme:"light",folders:{"Design":["Cafe rebrand"],"Web":["Portfolio website"]},tasks:[mk(1,"Cafe rebrand","Logo concepts",3,3,1),mk(2,"Cafe rebrand","Menu layout",2,2,4),mk(3,"Portfolio website","Fix mobile navigation",1,4,-1),mk(4,"Portfolio website","Write homepage copy",0,1,9)]};
+try{S=JSON.parse(localStorage.getItem(K))||S}catch(e){}
+let view="all",mode="list",sel=null,q="",drag;
+const $=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const T=()=>S.tasks.find(t=>t.id===sel);
+const secs=t=>t.sec+(t.run?Math.floor((Date.now()-t.run)/1000):0),clock=s=>Math.floor(s/3600)+"h "+Math.floor(s/60)%60+"m "+s%60+"s";
+const shown=()=>S.tasks.filter(t=>(view==="all"||view==="settings"||(view==="today"?t.s<4&&t.due&&t.due<=day(0):view==="review"?t.s===3:t.p===view))&&t.t.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.pr-a.pr);
+const icon=t=>`<span class="s" style="--p:${t.s*25}%"></span>`;
+const due=t=>`<span class="${t.s<4&&t.due&&t.due<day(0)?"late":"m"}">${t.due.slice(5)}</span>`;
+const opts=(a,v)=>a.map((x,i)=>`<option value="${i}" ${i===v?"selected":""}>${x}</option>`).join("");
+function side(){const b=(v,l,n="")=>`<button data-v="${esc(v)}" class="${view===v?"on":""}"><span>${esc(l)}</span><span class="m">${n}</span></button>`;
+$("aside").innerHTML=`<b>Nodmark</b>${b("all","All tasks",S.tasks.length)}${b("today","Due now",S.tasks.filter(t=>t.s<4&&t.due&&t.due<=day(0)).length)}${b("review","With client",S.tasks.filter(t=>t.s===3).length)}`+Object.entries(S.folders).map(([f,ps])=>`<h4>${esc(f)}</h4>`+ps.map(p=>b(p,p,S.tasks.filter(t=>t.p===p&&t.s<4).length)).join("")).join("")+`<h4>Workspace</h4><button data-a="project">+ New project</button>${b("settings","Settings")}<form hidden><input name="f" placeholder="Folder" required maxlength="30"><input name="p" placeholder="Project name" required maxlength="40"><button>Create</button></form>`}
+function main(){if(view==="settings"){$("#main").innerHTML=`<header><b>Settings</b></header><div class="r">Theme<button data-a="theme">Use ${S.theme==="light"?"dark":"light"}</button></div>`;return}
+const l=shown(),name={all:"All tasks",today:"Due now",review:"With client"}[view]||view;
+const head=`<header><b>${esc(name)}</b><button data-a="mode">${mode==="list"?"Board":"List"} view</button><button data-a="pal">Search Ctrl K</button><button data-a="new">New task (C)</button></header>`;
+const body=mode==="list"?ST.map((s,i)=>{const g=l.filter(t=>t.s===i);return g.length?`<div class="g">${s} <span class="m">${g.length}</span></div>`+g.map(t=>`<div class="r ${t.id===sel?"sel":""}" data-id="${t.id}">${icon(t)}<span class="t">${esc(t.t)}</span><span class="m">${t.pr?PR[t.pr]:""}</span><span class="m">${esc(t.p)}</span>${due(t)}</div>`).join(""):""}).join("")||`<p class="r m">No tasks here. Press C to add one.</p>`
+:`<div class="board">${ST.map((s,i)=>`<div class="col" data-col="${i}"><b>${s}</b>${l.filter(t=>t.s===i).map(t=>`<div class="c" draggable="true" data-id="${t.id}">${esc(t.t)}<br>${due(t)} <span class="m">${t.pr?PR[t.pr]:""}</span></div>`).join("")}</div>`).join("")}</div>`;
+$("#main").innerHTML=head+body}
+function panel(){const t=T();$("#panel").innerHTML=!t?"":`<button data-a="close">Close (Esc)</button><input data-k="t" aria-label="Title" value="${esc(t.t)}"><select data-k="s" aria-label="Status">${opts(ST,t.s)}</select><select data-k="pr" aria-label="Priority">${opts(PR,t.pr)}</select><input type="date" data-k="due" aria-label="Deadline" value="${t.due}"><textarea data-k="notes" rows="4" placeholder="Notes and client feedback">${esc(t.notes)}</textarea><b>Time <span id="time">${clock(secs(t))}</span></b><button data-a="timer">${t.run?"Stop timer":"Start timer"}</button><b>Subtasks ${t.subs.filter(s=>s[1]).length}/${t.subs.length}</b>${t.subs.map((s,i)=>`<label><input type="checkbox" data-sub="${i}" ${s[1]?"checked":""}> ${esc(s[0])}</label>`).join("")}<input id="sub" placeholder="Add subtask, press Enter"><button data-a="del">Delete task</button>`}
+function draw(){document.documentElement.dataset.theme=S.theme;side();main();panel();save()}
+function add(title){const all=Object.values(S.folders).flat(),p=all.includes(view)?view:all[0];const t=mk(Date.now(),p,title||"Untitled task",1,0,3);S.tasks.push(t);sel=t.id;if(view==="settings"||view==="review"||view==="today")view="all";q="";draw();$('[data-k=t]').select()}
+function pal(on){$("#pal").hidden=!on;if(on){const i=$("#pal input");i.value="";find("");i.focus()}}
+function find(v){$("#pal section").innerHTML=S.tasks.filter(t=>t.t.toLowerCase().includes(v.toLowerCase())).slice(0,8).map(t=>`<div class="r" tabindex="0" data-id="${t.id}">${icon(t)}<span class="t">${esc(t.t)}</span><span class="m">${esc(t.p)}</span></div>`).join("")||`<p class="m">Press Enter to create this task.</p>`}
+document.onclick=e=>{const x=e.target,a=x.dataset.a,v=x.closest("[data-v]"),r=x.closest("[data-id]");
+if(x.id==="pal")return pal(false);
+if(r){sel=+r.dataset.id;pal(false);return draw()}
+if(v){view=v.dataset.v;sel=null;return draw()}
+if(!a)return;
+if(a==="project"){$("aside form").hidden=false;$("aside [name=f]").focus();return}
+if(a==="pal")return pal(true);if(a==="new")return add();
+if(a==="mode")mode=mode==="list"?"board":"list";if(a==="theme")S.theme=S.theme==="light"?"dark":"light";if(a==="close")sel=null;
+if(a==="timer"){const t=T();if(t.run){t.sec=secs(t);t.run=0}else t.run=Date.now()}
+if(a==="del"){S.tasks=S.tasks.filter(t=>t.id!==sel);sel=null}draw()};
+document.onchange=e=>{const x=e.target,t=T();if(!t)return;if(x.dataset.k){const k=x.dataset.k;t[k]=k==="s"||k==="pr"?+x.value:x.value;draw()}if(x.dataset.sub){t.subs[x.dataset.sub][1]=x.checked;draw()}};
+document.onsubmit=e=>{e.preventDefault();const f=e.target.f.value.trim(),p=e.target.p.value.trim();if(!f||!p||Object.values(S.folders).flat().includes(p))return;if(!Object.hasOwn(S.folders,f))S.folders[f]=[];S.folders[f].push(p);view=p;draw()};
+document.oninput=e=>{if(e.target.closest("#pal"))find(e.target.value)};
+document.onkeydown=e=>{const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();return pal(true)}
+if(e.key==="Escape"){pal(false);sel=null;return draw()}
+if(e.key==="Enter"){if(e.target.id==="sub"&&e.target.value.trim()){T().subs.push([e.target.value.trim(),false]);draw();$("#sub").focus()}else if(e.target.closest("#pal")){const id=e.target.dataset.id||$("#pal [data-id]")?.dataset.id;pal(false);if(id){sel=+id;draw()}else add($("#pal input").value.trim())}return}
+if(typing)return;
+if(e.key==="c"){e.preventDefault();add()}
+if(e.key==="j"||e.key==="k"){const l=shown().sort((a,b)=>a.s-b.s);if(!l.length)return;const i=l.findIndex(t=>t.id===sel);sel=l[Math.max(0,Math.min(l.length-1,i+(e.key==="j"?1:-1)))].id;draw()}};
+document.ondragstart=e=>{drag=+e.target.dataset.id;e.dataTransfer.setData("text",drag)};
+document.ondragover=e=>{if(e.target.closest("[data-col]"))e.preventDefault()};
+document.ondrop=e=>{const c=e.target.closest("[data-col]"),t=S.tasks.find(t=>t.id===drag);if(c&&t){t.s=+c.dataset.col;drag=null;draw()}};
+setInterval(()=>{const t=T();if(t&&t.run)$("#time").textContent=clock(secs(t))},1000);
+draw();
+</script><script type="text/app">
+S.meta=S.meta||{"Cafe rebrand":{client:"Sample client A",icon:"coffee",doc:"Goal\nA warmer identity for the cafe.\n\nDeliverables\nLogo, menu, packaging."},"Portfolio website":{client:"Sample client B",icon:"monitor",doc:""}};
+S.clients=S.clients||[{n:"Sample client A",c:""},{n:"Sample client B",c:""}];
+S.appr=S.appr||[{p:"Cafe rebrand",n:"Logo concepts",v:2,s:"Waiting"}];S.inv=S.inv||[{p:"Cafe rebrand",a:200,cur:"USD",paid:false}];
+let tabP="Overview",month=0;
+const projects=()=>Object.values(S.folders).flat(),meta=p=>Object.hasOwn(S.meta,p)?S.meta[p]:(S.meta[p]={client:"",icon:"folder",doc:""});
+const pct=p=>{const t=S.tasks.filter(t=>t.p===p);return t.length?Math.round(t.filter(t=>t.s===4).length/t.length*100):0};
+const money=l=>["USD","PKR"].map(c=>[c,l.filter(i=>i.cur===c).reduce((s,i)=>s+i.a,0)]).filter(x=>x[1]).map(x=>x[0]+" "+x[1].toLocaleString()).join(" + ")||"0";
+const pc=p=>`<button class="card" data-v="${esc(p)}"><i data-lucide="${esc(meta(p).icon)}"></i> <b>${esc(p)}</b><br><span class="m">${esc(meta(p).client||"No client")}</span><div class="bar"><i style="width:${pct(p)}%"></i></div><span class="m">${pct(p)}% done</span></button>`;
+const popt=()=>projects().map(p=>`<option>${esc(p)}</option>`).join("");
+const apr=l=>l.length?`<div class="grid">${l.map(a=>{const i=S.appr.indexOf(a);return `<div class="card"><b>${esc(a.n)}</b><br><span class="m">${esc(a.p)}, version ${a.v}</span><p><span class="pill">${a.s}</span></p>${a.s==="Waiting"?`<button data-x="ok" data-i="${i}">Approve</button> <button data-x="no" data-i="${i}">Request changes</button>`:a.s==="Changes"?`<button data-x="ver" data-i="${i}">Send new version</button>`:""}</div>`}).join("")}</div>`:`<p class="m">Nothing here yet.</p>`;
+const invT=l=>`<table><tr><th>Project</th><th>Amount</th><th>Status</th></tr>${l.map(i=>`<tr><td>${esc(i.p)}</td><td>${i.cur} ${i.a.toLocaleString()}</td><td><button data-x="paid" data-i="${S.inv.indexOf(i)}">${i.paid?"Paid":"Mark paid"}</button></td></tr>`).join("")}</table>`;
+const views={
+home:()=>{const due=S.tasks.filter(t=>t.s<4&&t.due&&t.due<=day(0));return `<h1>${new Date().getHours()<12?"Good morning":"Welcome back"}</h1><p class="m">Your studio at a glance.</p><div class="grid">${[["Open tasks",S.tasks.filter(t=>t.s<4).length],["Due now",due.length],["Awaiting approval",S.appr.filter(a=>a.s==="Waiting").length],["Unpaid",money(S.inv.filter(i=>!i.paid))]].map(x=>`<div class="card"><span class="m">${x[0]}</span><big>${x[1]}</big></div>`).join("")}</div><h3>Needs you today</h3>${due.map(t=>`<div class="r" data-id="${t.id}">${icon(t)}<span class="t">${esc(t.t)}</span>${due1(t)}</div>`).join("")||'<p class="m">All clear.</p>'}<h3>Active projects</h3><div class="grid">${projects().map(pc).join("")}</div>`},
+projects:()=>`<h1>Projects</h1>`+Object.entries(S.folders).map(([f,l])=>`<h3><i data-lucide='folders'></i> ${esc(f)}</h3><div class="grid">${l.map(pc).join("")}</div>`).join(""),
+clients:()=>`<h1>Clients</h1><form class="f" data-x="client"><input name="n" placeholder="Client name" required><input name="c" placeholder="Email or WhatsApp"><button>Add client</button></form><table><tr><th>Name</th><th>Contact</th><th>Projects</th></tr>${S.clients.map(c=>`<tr><td><button data-v="@c:${esc(c.n)}">${esc(c.n)}</button></td><td>${esc(c.c)}</td><td>${projects().filter(p=>meta(p).client===c.n).length}</td></tr>`).join("")}</table>`,
+approvals:()=>`<h1>Approvals</h1><form class="f" data-x="appr"><input name="n" placeholder="What needs approval?" required><select name="p">${popt()}</select><button>Send for approval</button></form>${apr(S.appr)}`,
+invoices:()=>`<h1>Invoices</h1><p class="m">Unpaid: ${money(S.inv.filter(i=>!i.paid))}</p><form class="f" data-x="inv"><select name="p">${popt()}</select><input name="a" type="number" min="1" placeholder="Amount" required><select name="cur"><option>USD</option><option>PKR</option></select><button>Add invoice</button></form>${invT(S.inv)}`,
+calendar:()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+month);const y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate();return `<h1>${d.toLocaleDateString("en",{month:"long",year:"numeric"})}</h1><div class="f"><button data-x="prev">Previous</button><button data-x="next">Next</button></div><div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<div style="min-height:0" class="m">${x}</div>`).join("")}${"<div></div>".repeat(d.getDay())}${Array.from({length:n},(_,i)=>`<div>${i+1}${S.tasks.filter(t=>t.due===new Date(y,m,i+1).toLocaleDateString("en-CA")).map(t=>`<div class="r" data-id="${t.id}">${esc(t.t)}</div>`).join("")}</div>`).join("")}</div>`}};
+const due1=t=>`<span class="m">${t.due.slice(5)}</span>`,base={main,side};
+side=()=>{base.side();$("aside [data-v=all]").insertAdjacentHTML("beforebegin",[["home","<i data-lucide='house'></i> Home"],["projects","<i data-lucide='folders'></i> Projects"],["clients","<i data-lucide='users'></i> Clients"],["approvals","<i data-lucide='circle-check'></i> Approvals"],["calendar","<i data-lucide='calendar'></i> Calendar"],["invoices","<i data-lucide='receipt'></i> Invoices"]].map(([v,l])=>`<button data-v="@${v}" class="${view==="@"+v?"on":""}">${l}</button>`).join("")+"<h4>Tasks</h4>")};
+main=()=>{const el=$("#main");
+if(view.startsWith("@c:")){const n=view.slice(3),ps=projects().filter(p=>meta(p).client===n);el.innerHTML=`<div class="pg"><button data-v="@clients">All clients</button><h1>${esc(n)}</h1><h3>Projects</h3><div class="grid">${ps.map(pc).join("")||'<p class="m">Choose this client on a project page.</p>'}</div><h3>Approvals</h3>${apr(S.appr.filter(a=>ps.includes(a.p)))}<h3>Invoices</h3>${invT(S.inv.filter(i=>ps.includes(i.p)))}</div>`;return}
+if(view[0]==="@"){el.innerHTML=`<div class="pg">${views[view.slice(1)]()}</div>`;return}
+if(!projects().includes(view))return base.main();
+const p=view,x=meta(p),head=`<div class="cover"></div><div class="pg" style="padding-bottom:6px"><span class="icon"><i data-lucide="${esc(x.icon)}"></i></span><h1>${esc(p)}</h1><div class="f">${["Overview","Tasks","Approvals","Invoices"].map(t=>`<button data-x="tab" data-i="${t}" ${t===tabP?'style="background:var(--hi);font-weight:600"':""}>${t}</button>`).join("")}</div></div>`;
+if(tabP==="Tasks"){base.main();el.insertAdjacentHTML("afterbegin",head);return}
+el.innerHTML=head+`<div class="pg" style="padding-top:0">${tabP==="Approvals"?apr(S.appr.filter(a=>a.p===p)):tabP==="Invoices"?invT(S.inv.filter(i=>i.p===p)):`<div class="props"><span class="m">Client</span><select data-m="client"><option value="">None</option>${S.clients.map(c=>`<option ${c.n===x.client?"selected":""}>${esc(c.n)}</option>`).join("")}</select><span class="m">Icon</span><select data-m="icon">${["folder","coffee","monitor","palette","film","smartphone"].map(i=>`<option ${i===x.icon?"selected":""}>${i}</option>`).join("")}</select><span class="m">Progress</span><span>${pct(p)}%</span></div><textarea class="doc" data-m="doc" placeholder="Write the brief, scope and meeting notes here…">${esc(x.doc)}</textarea>`}</div>`};
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-x]");if(!b)return;const k=b.dataset.x,i=b.dataset.i,a=S.appr[i];
+if(k==="tab")tabP=i;if(k==="ok")a.s="Approved";if(k==="no")a.s="Changes";if(k==="ver"){a.v++;a.s="Waiting"}if(k==="paid")S.inv[i].paid=!S.inv[i].paid;if(k==="prev")month--;if(k==="next")month++;draw()});
+document.addEventListener("change",e=>{const k=e.target.dataset.m;if(k){meta(view)[k]=e.target.value;draw()}});
+const oldSubmit=document.onsubmit;
+document.onsubmit=e=>{const f=e.target,k=f.dataset.x;if(!k)return oldSubmit(e);e.preventDefault();const d=Object.fromEntries(new FormData(f));
+if(k==="client"&&!S.clients.some(c=>c.n===d.n))S.clients.push(d);if(k==="appr"&&d.p)S.appr.push({...d,v:1,s:"Waiting"});if(k==="inv"&&d.p)S.inv.push({...d,a:+d.a,paid:false});draw()};
+view="@home";draw();
+</script>
+<script type="text/app">
+S.leads=S.leads||[{n:"Sample: gym website",a:600,s:1},{n:"Sample: brand kit",a:250,s:0}];S.log=S.log||[];S.rate=S.rate||10;
+const STG=["Lead","Proposal sent","Won","Lost"],COL=["#c9cbd6","#8f96ee","#4650d8","#e5a23a","#2f9e6a"];
+const hrs=p=>S.tasks.filter(t=>t.p===p).reduce((s,t)=>s+secs(t),0)/3600;
+const note=m=>{S.log.unshift([m,new Date().toLocaleString("en",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})]);S.log.length=Math.min(S.log.length,20)};
+const TPL={"Logo and brand":["Client questionnaire","Moodboard","3 logo concepts","Revisions","Final files and guide"],"Website":["Brief and sitemap","Wireframe","Design","Build","Test and launch"],"Video edit":["Collect footage","Rough cut","Client review","Colour and sound","Export"]};
+views.home=()=>{const open=S.tasks.filter(t=>t.s<4),unpaid=S.inv.filter(i=>!i.paid),wait=S.appr.filter(a=>a.s==="Waiting");
+let at=0;const ring=ST.map((s,i)=>{const from=at;at+=S.tasks.filter(t=>t.s===i).length/(S.tasks.length||1)*100;return `${COL[i]} ${from}% ${at}%`}).join();
+const week=Array.from({length:7},(_,n)=>{const d=day(n);return [new Date(d+"T12:00").toLocaleDateString("en",{weekday:"short"}),open.filter(t=>t.due===d).length]}),top=Math.max(1,...week.map(w=>w[1]));
+const focus=open.slice().sort((a,b)=>b.pr-a.pr||a.due.localeCompare(b.due)).slice(0,5);
+return `<div class="hero"><div><h1>${new Date().getHours()<12?"Good morning":"Welcome back"}</h1><span>${open.filter(t=>t.due<=day(0)).length} due now, ${wait.length} waiting on clients</span></div>${[["To collect",money(unpaid)],["Received",money(S.inv.filter(i=>i.paid))],["Pipeline, USD",S.leads.filter(l=>l.s<2).reduce((s,l)=>s+l.a,0)],["Hours tracked",projects().reduce((s,p)=>s+hrs(p),0).toFixed(1)]].map(x=>`<div><span>${x[0]}</span><big>${x[1]}</big></div>`).join("")}</div>
+<div class="f"><button data-a="new">New task</button><button data-v="@approvals">Send for approval</button><button data-v="@invoices">New invoice</button><button data-v="@leads">Add lead</button><button data-v="@templates">Start from template</button></div>
+<div class="two"><div class="card"><h3>Focus list</h3>${focus.map(t=>`<div class="r" data-id="${t.id}">${icon(t)}<span class="t">${esc(t.t)}</span><span class="m">${PR[t.pr]}</span>${due(t)}</div>`).join("")||'<p class="m">All clear.</p>'}</div>
+<div class="card"><h3>Task status</h3><div class="f" style="align-items:center;gap:18px"><div class="donut" style="background:conic-gradient(${ring})"></div><div>${ST.map((s,i)=>`<div><span style="color:${COL[i]}">●</span> ${s} <b>${S.tasks.filter(t=>t.s===i).length}</b></div>`).join("")}</div></div></div>
+<div class="card"><h3>Project health</h3><table><tr><th>Project</th><th>Progress</th><th>State</th></tr>${projects().map(p=>{const late=open.filter(t=>t.p===p&&t.due<day(0)).length;return `<tr><td><button data-v="${esc(p)}">${esc(p)}</button></td><td>${pct(p)}%<div class="bar"><i style="width:${pct(p)}%"></i></div></td><td class="${late?"late":"m"}">${late?late+" overdue":"On track"}</td></tr>`}).join("")}</table></div>
+<div class="card"><h3>Due in 7 days</h3><div class="bars">${week.map(w=>`<div>${w[1]||""}<i style="height:${w[1]/top*80}px"></i><span class="m">${w[0]}</span></div>`).join("")}</div></div>
+<div class="card"><h3>Chase these clients</h3>${wait.map(a=>`<div class="r"><span class="t">${esc(a.n)}</span><button data-y="chase" data-i="${S.appr.indexOf(a)}">Copy follow-up</button></div>`).join("")||'<p class="m">Nobody to chase.</p>'}</div>
+<div class="card"><h3>Recent activity</h3>${S.log.slice(0,5).map(l=>`<div class="r"><span class="t">${esc(l[0])}</span><span class="m">${l[1]}</span></div>`).join("")||'<p class="m">Your actions will show here.</p>'}</div></div>`};
+views.leads=()=>`<h1>Leads and proposals</h1><form class="f" data-x="lead"><input name="n" placeholder="Who and what job" required><input name="a" type="number" min="0" placeholder="Value in USD" required><button>Add lead</button></form><div class="pipe">${STG.map((s,i)=>`<div><b>${s}</b>${S.leads.map((l,n)=>l.s===i?`<div class="card">${esc(l.n)}<br><b>USD ${l.a}</b><br>${i<2?`<button data-y="win" data-i="${n}">${i?"Mark won":"Proposal sent"}</button> <button data-y="lose" data-i="${n}">Lost</button>`:""}</div>`:"").join("")}</div>`).join("")}</div>`;
+views.time=()=>`<h1>Time and billing</h1><div class="f">Hourly rate, USD <input type="number" min="0" data-r value="${S.rate}"></div><table><tr><th>Project</th><th>Hours</th><th>Value</th><th></th></tr>${projects().map((p,i)=>`<tr><td>${esc(p)}</td><td>${hrs(p).toFixed(2)}</td><td>USD ${Math.round(hrs(p)*S.rate)}</td><td>${Math.round(hrs(p)*S.rate)?`<button data-y="bill" data-i="${i}">Create invoice</button>`:""}</td></tr>`).join("")}</table><p class="m">Start a timer inside any task.</p>`;
+views.templates=()=>`<h1>Templates</h1><p class="m">Start a project with its steps already written.</p><div class="grid">${Object.entries(TPL).map(([n,l])=>`<div class="card"><b>${n}</b><ol>${l.map(x=>`<li>${x}</li>`).join("")}</ol><button data-y="tpl" data-i="${n}">Use template</button></div>`).join("")}</div>`;
+const side2=side;side=()=>{side2();$("aside [data-v='@invoices']").insertAdjacentHTML("afterend",[["leads","<i data-lucide='target'></i> Leads"],["time","<i data-lucide='timer'></i> Time"],["templates","<i data-lucide='layout-template'></i> Templates"]].map(([v,l])=>`<button data-v="@${v}" class="${view==="@"+v?"on":""}">${l}</button>`).join(""))};
+document.addEventListener("click",e=>{const x=e.target.closest("button[data-x]");if(x&&["ok","no","ver","paid"].includes(x.dataset.x)){note({ok:"Approval given",no:"Changes requested",ver:"New version sent",paid:"Payment status changed"}[x.dataset.x]);draw();return}
+const b=e.target.closest("button[data-y]");if(!b)return;const k=b.dataset.y,i=b.dataset.i;
+if(k==="chase"){const a=S.appr[i];navigator.clipboard?.writeText(`Hi, just following up on "${a.n}" for ${a.p}. Could you check it and approve or tell me what to change?`).then(()=>b.textContent="Copied",()=>b.textContent="Copy blocked");return}
+if(k==="win"){S.leads[i].s++;note(S.leads[i].n+": "+STG[S.leads[i].s])}if(k==="lose")S.leads[i].s=3;
+if(k==="bill"){const p=projects()[i];S.inv.push({p,a:Math.round(hrs(p)*S.rate),cur:"USD",paid:false});note("Invoice created for "+p);view="@invoices"}
+if(k==="tpl"){let n=i+" project",c=2;while(projects().includes(n))n=i+" project "+c++;(S.folders["From templates"]||=[]).push(n);TPL[i].forEach((t,j)=>S.tasks.push(mk(Date.now()+j,n,t,1,2,(j+1)*3)));note("Created "+n);view=n;tabP="Tasks"}
+draw()});
+document.addEventListener("change",e=>{if("r" in e.target.dataset){S.rate=+e.target.value;draw()}});
+const sub2=document.onsubmit;document.onsubmit=e=>{if(e.target.dataset.x!=="lead")return sub2(e);e.preventDefault();const d=Object.fromEntries(new FormData(e.target));S.leads.push({n:d.n,a:+d.a,s:0});note("Lead added: "+d.n);draw()};
+draw();
+</script>
+<div id="gate" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-content:center;text-align:center;padding:24px"><h1>Nodmark</h1><p>Projects, clients, files and money in one studio.</p><button id="login" hidden>Continue with Google</button><p id="msg">Loading…</p></div>
+<div id="save" style="position:fixed;right:12px;bottom:10px;font-size:11px;opacity:.6"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script>
+const sb=supabase.createClient("https://fssvwmkrzsqcayvevwiz.supabase.co","sb_publishable_5I8mgiev6K2AZPLiLs6hNA_jcroRREW"),KEY="nodmark-v2",$id=i=>document.getElementById(i);
+let UID,EMAIL,saved,FILES=null;
+$id("login").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+async function boot(){
+const {data:{session}}=await sb.auth.getSession();
+if(!session){$id("login").hidden=false;$id("msg").textContent="";return}
+UID=session.user.id;EMAIL=session.user.email;
+const r=await sb.from("workspaces").select("data").eq("user_id",UID).maybeSingle();
+if(r.error){$id("msg").textContent="Your workspace didn’t load: "+r.error.message;return}
+const data=r.data?.data||{theme:"light",folders:{General:["My first project"]},tasks:[],meta:{},clients:[],appr:[],inv:[],leads:[],log:[],rate:10,files:[],profile:{name:"",studio:""}};
+saved=r.data?JSON.stringify(data):"";
+localStorage.setItem(KEY,JSON.stringify(data));
+for(const s of document.querySelectorAll('script[type="text/app"]')){const n=document.createElement("script");n.textContent=s.textContent;document.body.append(n)}
+extend();$id("gate").remove();setInterval(push,2500)}
+let busy=false;
+async function push(){const now=localStorage.getItem(KEY);if(busy||now===saved)return;busy=true;$id("save").textContent="Saving…";
+const {error}=await sb.from("workspaces").upsert({user_id:UID,data:JSON.parse(now),updated_at:new Date().toISOString()});
+if(!error)saved=now;$id("save").textContent=error?"Not saved, retrying":"Saved";busy=false}
+addEventListener("beforeunload",e=>{if(UID&&localStorage.getItem(KEY)!==saved)e.preventDefault()});
+const MB=n=>(n/1048576).toFixed(1)+" MB",used=()=>(FILES||[]).reduce((s,f)=>s+(f.metadata?.size||0),0);
+async function loadFiles(){const {data,error}=await sb.storage.from("studio").list(UID,{limit:200,sortBy:{column:"created_at",order:"desc"}});if(error)return alert("Files didn’t load: "+error.message);FILES=data;draw()}
+function extend(){
+S.files||=[];S.profile||={name:"",studio:""};
+const meter=()=>`<p class="m">${MB(used())} of 50 MB used, 10 MB per file</p><div class="bar" style="max-width:320px"><i style="width:${Math.min(100,used()/524288)}%"></i></div>`;
+views.files=()=>`<h1>Files</h1>${meter()}<div class="f"><select id="fp">${popt()}</select><input type="file" id="up" multiple></div><table><tr><th>Name</th><th>Project</th><th>Size</th><th></th></tr>${(FILES||[]).map((f,i)=>{const x=S.files.find(y=>y.id===f.name);return `<tr><td><i data-lucide="${/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name)?"image":"file-text"}"></i> ${esc(x?.name||f.name)}</td><td>${esc(x?.p||"")}</td><td>${MB(f.metadata?.size||0)}</td><td><button data-z="get" data-i="${i}">Download</button> <button data-z="rm" data-i="${i}">Delete</button></td></tr>`}).join("")}</table>${FILES&&!FILES.length?'<p class="m">Upload a brief, a design or a contract.</p>':""}`;
+const s0=side;side=()=>{s0();$("aside [data-v='@templates']").insertAdjacentHTML("afterend",`<button data-v="@files" class="${view==="@files"?"on":""}"><i data-lucide="folder-open"></i> Files</button>`);$("aside>b").textContent=S.profile.studio||"Nodmark"};
+const m0=main;main=()=>{if(view!=="settings")return m0();
+$("#main").innerHTML=`<div class="pg" style="max-width:720px"><h1>Settings</h1><h3>Account</h3><div class="card"><div class="props"><span class="m">Email</span><span>${esc(EMAIL)}</span><span class="m">Your name</span><input data-p="name" value="${esc(S.profile.name)}"><span class="m">Studio name</span><input data-p="studio" value="${esc(S.profile.studio)}"><span class="m">Hourly rate, USD</span><input type="number" min="0" data-r value="${+S.rate}"></div></div><h3>Appearance</h3><div class="card"><button data-a="theme">Use ${S.theme==="light"?"dark":"light"} theme</button></div><h3>Storage</h3><div class="card">${meter()}</div><h3>Your data</h3><div class="card"><button data-z="export">Download backup</button> <button data-z="out">Sign out</button></div></div>`};
+document.addEventListener("click",async e=>{if(e.target.closest("[data-v='@files'],[data-v=settings]")&&!FILES)return loadFiles();
+const b=e.target.closest("[data-z]");if(!b)return;const k=b.dataset.z,f=FILES?.[b.dataset.i];
+if(k==="get"){const r=await sb.storage.from("studio").createSignedUrl(UID+"/"+f.name,60,{download:true});r.error?alert(r.error.message):location.assign(r.data.signedUrl)}
+if(k==="rm"&&confirm("Delete this file for good?")){const r=await sb.storage.from("studio").remove([UID+"/"+f.name]);if(r.error)return alert(r.error.message);S.files=S.files.filter(x=>x.id!==f.name);loadFiles()}
+if(k==="export"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)],{type:"application/json"}));a.download="nodmark-backup.json";a.click()}
+if(k==="out"){await push();if(localStorage.getItem(KEY)!==saved)return alert("Not saved yet. Try again when you are online.");await sb.auth.signOut();localStorage.removeItem(KEY);location.reload()}});
+document.addEventListener("change",async e=>{const t=e.target;if(t.dataset.p){S.profile[t.dataset.p]=t.value;draw()}
+if(t.id!=="up")return;const p=$("#fp").value;
+for(const file of t.files){if(file.size>10485760||used()+file.size>52428800){alert(file.name+" is over the limit.");continue}
+const id=Date.now()+"_"+file.name.replace(/[^\w.-]/g,"_"),r=await sb.storage.from("studio").upload(UID+"/"+id,file);
+if(r.error){alert(r.error.message);continue}S.files.push({id,name:file.name,p})}
+loadFiles()});
+const icons=()=>document.querySelector("i[data-lucide]")&&lucide.createIcons();
+new MutationObserver(icons).observe(document.body,{childList:true,subtree:true});draw();icons()}
+boot();
+</script>
+</body></html>
