@@ -178,7 +178,7 @@ const data=r.data?.data||{theme:"light",folders:{General:["My first project"]},t
 saved=r.data?JSON.stringify(data):"";
 localStorage.setItem(KEY,JSON.stringify(data));
 for(const s of document.querySelectorAll('script[type="text/app"]')){const n=document.createElement("script");n.textContent=s.textContent;document.body.append(n)}
-extend();$id("gate").remove();setInterval(push,2500)}
+extend();await extra();draw();$id("gate").remove();setInterval(push,2500)}
 let busy=false;
 async function push(){const now=localStorage.getItem(KEY);if(busy||now===saved)return;busy=true;$id("save").textContent="Saving…";
 const {error}=await sb.from("workspaces").upsert({user_id:UID,data:JSON.parse(now),updated_at:new Date().toISOString()});
@@ -207,6 +207,64 @@ if(r.error){alert(r.error.message);continue}S.files.push({id,name:file.name,p})}
 loadFiles()});
 const icons=()=>document.querySelector("i[data-lucide]")&&lucide.createIcons();
 new MutationObserver(icons).observe(document.body,{childList:true,subtree:true});draw();icons()}
+</script>
+<style>
+aside{padding:14px 10px;display:flex;flex-direction:column;gap:1px}aside>b{font-size:15px;letter-spacing:-.01em;border-bottom:1px solid var(--line);margin-bottom:8px;padding-bottom:14px}
+aside button{justify-content:flex-start;gap:9px;align-items:center;min-height:30px;color:var(--mute)}aside button span.m{margin-left:auto}aside .on,aside button:hover{color:var(--ink)}aside button.sub{padding-left:30px}aside h4{text-transform:none;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}.stats big{display:block;font-size:28px;font-weight:650;letter-spacing:-.02em;margin-top:6px}
+.login{display:grid;grid-template-columns:1fr 1fr;width:min(880px,92vw);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:left}.login>div{padding:44px}.login>div+div{background:var(--side);border-left:1px solid var(--line)}.login h1{font-size:30px}.login li{margin:14px 0}@media(max-width:700px){.login{grid-template-columns:1fr}.login>div+div{display:none}}
+</style>
+<script>
+let SHARES=[];const LBL={waiting:"Waiting for client",approved:"Approved",changes:"Changes suggested",rejected:"Rejected"};
+document.querySelector("#gate").innerHTML=`<div class="login"><div><h1>Sign in to Nodmark</h1><p class="m">Your freelance studio in one place.</p><button id="login" hidden style="width:100%;margin-top:18px;padding:11px">Continue with Google</button><p id="msg">Loading…</p></div><div><b>Built for client work</b><ul><li>Folders for each brand or client</li><li>Tasks, records and documents per project</li><li>One link for client approval</li></ul></div></div>`;
+async function loadShares(){const r=await sb.from("shares").select("*").order("created_at",{ascending:false});if(!r.error)SHARES=r.data}
+const shareRows=l=>l.map(s=>`<div class="r"><span class="t"><b>${esc(s.project)}</b> ${esc(s.comment||"")}</span><span class="pill">${LBL[s.status]}</span><button data-q="copy" data-i="${s.id}">Copy link</button></div>`).join("")||'<p class="m">No client summaries yet.</p>';
+const opt=(l,v)=>l.map(([a,b])=>`<option value="${esc(a)}" ${a===v?"selected":""}>${esc(b)}</option>`).join("");
+const folders=()=>Object.keys(S.folders).filter(f=>f);
+async function extra(){
+S.fmeta||={};S.events||=[];S.pref||={cur:"USD",start:"@home"};S.folders[""]||=[];await loadShares();
+const nb=(v,i,l,cls="",n="")=>`<button data-v="${esc(v)}" class="${cls} ${view===v?"on":""}"><i data-lucide="${i}"></i>${esc(l)}<span class="m">${n}</span></button>`;
+const count=p=>S.tasks.filter(t=>t.p===p&&t.s<4).length;
+side=()=>{$("aside").innerHTML=`<b>${esc(S.profile.studio||"Nodmark")}</b>`+[["@home","house","Home"],["@projects","layout-grid","Projects"],["@clients","users","Clients"],["@approvals","circle-check","Approvals"],["@calendar","calendar","Calendar"],["@invoices","receipt","Invoices"],["@leads","target","Leads"],["@time","timer","Time"],["@files","files","Files"],["@templates","layout-template","Templates"],["all","list-checks","All tasks"]].map(x=>nb(...x)).join("")+`<h4>Folders</h4>${folders().map(f=>nb("@f:"+f,"folder",f)+S.folders[f].map(p=>nb(p,"file",p,"sub",count(p))).join("")).join("")}<h4>Projects</h4>${S.folders[""].map(p=>nb(p,"file",p,"",count(p))).join("")}${nb("@projects","plus","New project or folder")}<h4></h4>${nb("settings","settings","Settings")}`};
+const home0=views.home;views.home=()=>{const old=home0(),up=S.events.filter(e=>e.d>=day(0)).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,4);
+return `<h1>${new Date().getHours()<12?"Good morning":"Welcome back"}${S.profile.name?", "+esc(S.profile.name):""}</h1><p class="m">${new Date().toLocaleDateString("en",{weekday:"long",day:"numeric",month:"long"})}</p><div class="stats">${[["receipt","To collect",money(S.inv.filter(i=>!i.paid))],["list-checks","Open tasks",S.tasks.filter(t=>t.s<4).length],["circle-check","With clients",SHARES.filter(s=>s.status==="waiting").length],["target","Pipeline, USD",S.leads.filter(l=>l.s<2).reduce((s,l)=>s+l.a,0)]].map(x=>`<div class="card"><i data-lucide="${x[0]}"></i> <span class="m">${x[1]}</span><big>${x[2]}</big></div>`).join("")}</div><div class="two"><div class="card"><h3>Client responses</h3>${shareRows(SHARES.slice(0,4))}</div><div class="card"><h3>Coming up</h3>${up.map(e=>`<div class="r"><span class="t">${esc(e.t)}</span><span class="m">${e.d.slice(5)}</span></div>`).join("")||'<p class="m">No events. Add one in Calendar.</p>'}</div></div>`+old.slice(old.indexOf('<div class="f">'))};
+const newForm=f=>`<form class="f" data-x="np"><input name="p" placeholder="New project name" required maxlength="40">${f===undefined?`<select name="f">${opt([["","No folder"],...folders().map(x=>[x,x])],"")}</select>`:`<input type="hidden" name="f" value="${esc(f)}">`}<button>Create project</button></form>`;
+views.projects=()=>`<h1>Projects</h1>${newForm()}<form class="f" data-x="nf"><input name="f" placeholder="New folder (brand or client)" required maxlength="30"><button>Create folder</button></form><h3>Folders</h3><div class="grid">${folders().map(f=>`<button class="card" data-v="@f:${esc(f)}"><i data-lucide="folder"></i> <b>${esc(f)}</b><br><span class="m">${S.folders[f].length} projects</span></button>`).join("")}</div><h3>Without a folder</h3><div class="grid">${S.folders[""].map(pc).join("")}</div>`;
+const folderPage=f=>{const x=S.fmeta[f]||={client:"",notes:""};return `<h1><i data-lucide="folder"></i> ${esc(f)}</h1>${newForm(f)}<div class="grid">${S.folders[f].map(pc).join("")}</div><h3>Folder settings</h3><div class="card"><div class="props"><span class="m">Name</span><input data-fo="name" value="${esc(f)}"><span class="m">Client</span><select data-fo="client">${opt([["","None"],...S.clients.map(c=>[c.n,c.n])],x.client)}</select></div><textarea class="doc" data-fo="notes" placeholder="Brand colours, contacts, rules…">${esc(x.notes)}</textarea><button data-q="delf">Delete folder, keep projects</button></div>`};
+views.calendar=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+month);const y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate();return `<h1>${d.toLocaleDateString("en",{month:"long",year:"numeric"})}</h1><div class="f"><button data-x="prev">Previous</button><button data-x="next">Next</button></div><form class="f" data-x="ev"><input name="t" placeholder="Event or reminder" required><input type="date" name="d" required><button>Add event</button></form><div class="cal">${"<div></div>".repeat(d.getDay())}${Array.from({length:n},(_,i)=>{const k=new Date(y,m,i+1).toLocaleDateString("en-CA");return `<div>${new Date(y,m,i+1).toLocaleDateString("en",{weekday:"short"})} ${i+1}${S.tasks.filter(t=>t.due===k).map(t=>`<div class="r" data-id="${t.id}">${esc(t.t)}</div>`).join("")}${S.events.map((e,j)=>e.d===k?`<div class="r" data-q="dele" data-i="${j}" title="Click to delete">★ ${esc(e.t)}</div>`:"").join("")}</div>`}).join("")}</div>`};
+const tpl0=views.templates;views.templates=()=>`<p class="m">A template is a ready-made list of steps. Use one and Nodmark creates a project with those tasks.</p>`+tpl0();
+const ap0=views.approvals;views.approvals=()=>`<h1>Client responses</h1><button data-q="ref">Refresh</button>${shareRows(SHARES)}`+ap0();
+const main0=main;main=()=>{const el=$("#main");
+if(view.startsWith("@f:")){const f=view.slice(3);if(S.folders[f]){el.innerHTML=`<div class="pg">${folderPage(f)}</div>`;return}view="@projects"}
+if(view==="settings"){main0();el.querySelector(".pg").insertAdjacentHTML("beforeend",`<h3>Preferences</h3><div class="card"><div class="props"><span class="m">Invoice currency</span><select data-pr="cur">${opt([["USD","USD"],["PKR","PKR"]],S.pref.cur)}</select><span class="m">Start page</span><select data-pr="start">${opt([["@home","Home"],["@projects","Projects"],["all","All tasks"],["@calendar","Calendar"]],S.pref.start)}</select></div></div>`);return}
+if(!projects().includes(view)){main0();const c=el.querySelector('[name=cur]');if(c)c.value=S.pref.cur;return}
+const p=view,x=meta(p);x.rec||=[];const folder=Object.keys(S.folders).find(f=>S.folders[f].includes(p));
+const head=`<div class="pg" style="padding-bottom:0"><span class="m">${esc(folder||"Projects")}</span><h1>${esc(p)}</h1><div class="f">${["Overview","Tasks","Records","Documents","Approvals","Share","Invoices"].map(t=>`<button data-x="tab" data-i="${t}" ${t===tabP?'style="background:var(--hi);font-weight:600"':""}>${t}</button>`).join("")}</div></div>`;
+if(tabP==="Tasks"){base.main();el.insertAdjacentHTML("afterbegin",head);return}
+const b={Overview:()=>`<div class="props"><span class="m">Folder</span><select data-mv>${opt([["","No folder"],...folders().map(f=>[f,f])],folder)}</select><span class="m">Client</span><select data-m="client">${opt([["","None"],...S.clients.map(c=>[c.n,c.n])],x.client)}</select><span class="m">Progress</span><span>${pct(p)}%</span></div><textarea class="doc" data-m="doc" placeholder="Project details, scope and notes…">${esc(x.doc)}</textarea>`,
+Records:()=>`<form class="f" data-x="rec"><input name="t" placeholder="Record a call, decision or change" required style="flex:1"><button>Add record</button></form>${x.rec.map(r=>`<div class="r"><span class="t">${esc(r[1])}</span><span class="m">${r[0]}</span></div>`).join("")}`,
+Documents:()=>`<input type="hidden" id="fp" value="${esc(p)}"><input type="file" id="up" multiple>${(FILES||[]).map((f,i)=>{const d=S.files.find(y=>y.id===f.name);return d?.p===p?`<div class="r"><span class="t">${esc(d.name)}</span><button data-z="get" data-i="${i}">Download</button><button data-z="rm" data-i="${i}">Delete</button></div>`:""}).join("")}`,
+Approvals:()=>apr(S.appr.filter(a=>a.p===p)),
+Share:()=>`<p class="m">Write the final summary. Your client opens the link and can approve, suggest changes or reject.</p><textarea class="doc card" data-m="summary" placeholder="What was delivered…">${esc(x.summary||"")}</textarea><div class="f"><button data-q="share">Create client link</button><button data-q="ref">Refresh responses</button></div>${shareRows(SHARES.filter(s=>s.project===p))}`,
+Invoices:()=>invT(S.inv.filter(i=>i.p===p))};
+el.innerHTML=head+`<div class="pg" style="padding-top:0">${b[tabP]()}</div>`};
+document.addEventListener("click",async e=>{if(!FILES&&e.target.closest('[data-i="Documents"]'))return loadFiles();const q=e.target.closest("[data-q]");if(!q)return;const k=q.dataset.q,i=q.dataset.i;
+const copy=id=>navigator.clipboard.writeText(location.origin+"/studio/share.html#"+id).catch(()=>prompt("Copy this link",location.origin+"/studio/share.html#"+id));
+if(k==="copy")return copy(i);if(k==="ref")await loadShares();if(k==="dele"&&confirm("Delete this event?"))S.events.splice(i,1);
+if(k==="delf"){const f=view.slice(3);S.folders[""].push(...S.folders[f]);delete S.folders[f];view="@projects"}
+if(k==="share"){const p=view,x=meta(p);if(!x.summary?.trim())return alert("Write the summary first.");const r=await sb.from("shares").insert({project:p,data:{studio:S.profile.studio||S.profile.name||"Your freelancer",project:p,summary:x.summary,tasks:S.tasks.filter(t=>t.p===p).map(t=>[t.t,ST[t.s]])}}).select().single();if(r.error)return alert(r.error.message);await loadShares();await copy(r.data.id);alert("Client link copied.")}draw()});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
+if(d.pr)S.pref[d.pr]=t.value;
+else if(d.mv!==undefined){for(const f in S.folders)S.folders[f]=S.folders[f].filter(p=>p!==view);S.folders[t.value].push(view)}
+else if(d.fo){const f=view.slice(3);if(d.fo!=="name")S.fmeta[f][d.fo]=t.value;else{const n=t.value.trim();if(n&&!Object.hasOwn(S.folders,n)){S.folders[n]=S.folders[f];S.fmeta[n]=S.fmeta[f];delete S.folders[f];view="@f:"+n}}}else return;draw()});
+const sub=document.onsubmit;document.onsubmit=e=>{const k=e.target.dataset.x;if(!["np","nf","ev","rec"].includes(k))return sub(e);e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+if(k==="np"){const p=d.p.trim();if(!p||p[0]==="@"||["all","today","review","settings"].includes(p)||projects().includes(p))return alert("Choose another project name.");S.folders[d.f].push(p);view=p;tabP="Overview"}
+if(k==="nf"){const f=d.f.trim();if(f&&!Object.hasOwn(S.folders,f)){S.folders[f]=[];view="@f:"+f}}
+if(k==="ev")S.events.push(d);if(k==="rec")meta(view).rec.unshift([day(0),d.t]);draw()};
+view=S.pref.start}
+</script>
+<script>
+$id("login").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
 boot();
 </script>
 </body></html>
