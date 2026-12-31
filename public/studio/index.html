@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Nodmark studio</title>
 <meta name="claude:search" content="A clickable freelance project manager with folders, projects, dense task lists, a board, subtasks, time tracking and a command menu. Sharp keyboard-first design with light and dark settings.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>
+<link rel='manifest' href='manifest.webmanifest'><link rel='apple-touch-icon' href='icon-192.png'><meta name='theme-color' content='#4650d8'><meta name='apple-mobile-web-app-capable' content='yes'><style>
 :root{--bg:#fff;--side:#f7f7f8;--ink:#1b1c1f;--mute:#6f727a;--line:#e7e8eb;--hi:#eeeff3;--acc:#4650d8;--red:#c93c37;color-scheme:light}
 :root[data-theme=dark]{--bg:#141518;--side:#191a1e;--ink:#e8e9ec;--mute:#8e919a;--line:#292b31;--hi:#23252b;--acc:#8a93ff;--red:#ff7b72;color-scheme:dark}
 *{box-sizing:border-box}:root{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}html,body{height:100%}
@@ -178,7 +178,7 @@ const data=r.data?.data||{theme:"light",folders:{General:["My first project"]},t
 saved=r.data?JSON.stringify(data):"";
 localStorage.setItem(KEY,JSON.stringify(data));
 for(const s of document.querySelectorAll('script[type="text/app"]')){const n=document.createElement("script");n.textContent=s.textContent;document.body.append(n)}
-extend();await extra();polish();studio();draw();$id("gate").remove();setInterval(push,2500)}
+extend();await extra();polish();studio();app2();draw();$id("gate").remove();setInterval(push,2500)}
 let busy=false;
 async function push(){const now=localStorage.getItem(KEY);if(busy||now===saved)return;busy=true;$id("save").textContent="Saving…";
 const {error}=await sb.from("workspaces").upsert({user_id:UID,data:JSON.parse(now),updated_at:new Date().toISOString()});
@@ -379,6 +379,39 @@ for(const id of d.getAll("file")){const r=await sb.storage.from("studio").create
 const r=await sb.from("shares").insert({project:p,data:{studio:S.profile.studio||S.profile.name||"Your freelancer",project:p,summary:d.get("msg"),tasks:S.tasks.filter(t=>t.p===p).map(t=>[t.t,ST[t.s]]),files}}).select().single();
 if(r.error){btn.disabled=false;return alert(r.error.message)}await loadShares();note("Sent for approval: "+p);draw();
 const link=location.origin+"/studio/share.html#"+r.data.id;dg.innerHTML=`<h3>Link ready</h3><p class="m">Send it to your client. File links work for 7 days.</p><input readonly value="${esc(link)}"><div class="f"><button class="pri" data-q="copy" data-i="${r.data.id}">Copy link</button><a target="_blank" rel="noreferrer" href="https://wa.me/?text=${encodeURIComponent("Please review and approve: "+link)}">Send on WhatsApp</a><button data-m2="close">Close</button></div>`};
+}
+</script>
+<style>
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:99;display:grid;gap:8px;width:min(420px,92vw)}#toast div{background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px #0006}
+#tabs,#top{display:none}.card,.tile,.kp>*{transition:transform .15s,border-color .15s}button.card:hover,.tile:hover{transform:translateY(-2px)}.drop.over{background:var(--hi)}
+aside{background:linear-gradient(180deg,var(--side),var(--bg))}aside .on{box-shadow:inset 3px 0 var(--acc),0 1px 4px #0002!important}.links{display:flex;flex-wrap:wrap;gap:10px;padding:12px 8px;margin-top:auto;font-size:11.5px}.links a{color:var(--mute);text-decoration:none}
+@media(max-width:760px){
+body{font-size:15px}#app{display:block;height:auto;min-height:100%}
+#top{display:flex;position:sticky;top:0;z-index:20;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-weight:700;font-size:16px}
+#app>aside{position:fixed;top:0;bottom:0;left:0;width:280px;z-index:40;transform:translateX(-105%);transition:transform .2s;background:var(--bg);box-shadow:0 0 60px #0008;overflow:auto;padding-bottom:90px}body.menu #app>aside{transform:none}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}#tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--mute);min-height:48px}#tabs button.on{color:var(--acc)}#tabs svg{width:22px;height:22px}
+#main{padding-bottom:90px;overflow:visible}#app .pg{padding:16px 14px}.pg h1{font-size:24px}button,input,select,textarea{min-height:42px;font-size:16px}input[type=checkbox]{width:22px;height:22px;min-height:0}
+.split{grid-template-columns:1fr!important}.kp{grid-template-columns:1fr 1fr}.kp big{font-size:21px}.two{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.r{flex-wrap:wrap}.card{overflow-x:auto}
+#app .cal>div{min-height:48px;padding:2px;text-align:center}#app .cal .r{font-size:0;height:5px;padding:0;margin-top:2px;border:0;background:var(--acc)}
+#panel{position:fixed!important;inset:0!important;max-height:none!important;width:auto!important;z-index:50;background:var(--bg);overflow:auto}
+dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;max-height:85vh}#toast{bottom:96px}#save{display:none}.cols{grid-template-columns:1fr}.cols>div{min-height:0}}
+</style>
+<script>
+function app2(){
+const box=document.createElement("div");box.id="toast";document.body.append(box);
+const toast=m=>{const d=document.createElement("div");d.textContent=m;(document.querySelector("dialog[open]")||document.body).append(box);box.append(d);setTimeout(()=>d.remove(),5000)};
+window.alert=toast;addEventListener("error",e=>toast("Something went wrong: "+e.message));addEventListener("unhandledrejection",e=>toast("Something went wrong: "+(e.reason?.message||e.reason)));
+let uploading=false;const lf=loadFiles;loadFiles=async()=>{await lf();if(uploading){uploading=false;toast("Upload finished")}};
+addEventListener("change",e=>{if(e.target.id==="up"&&e.target.files.length){uploading=true;toast("Uploading "+e.target.files.length+" file(s)…")}},true);
+const zone=e=>e.target.closest?.(".drop");
+addEventListener("dragover",e=>{if(e.dataTransfer.types.includes("Files")){e.preventDefault();zone(e)?.classList.add("over")}});
+addEventListener("dragleave",e=>zone(e)?.classList.remove("over"));
+addEventListener("drop",e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();const input=zone(e)?.querySelector("input[type=file]");if(!input)return toast("Drop files inside the dashed box.");input.files=e.dataTransfer.files;input.dispatchEvent(new Event("change",{bubbles:true}))});
+const top=document.createElement("div");top.id="top";const tabs=document.createElement("nav");tabs.id="tabs";document.body.prepend(top);document.body.append(tabs);
+const side2=side;side=()=>{side2();$("aside").insertAdjacentHTML("beforeend",`<div class="links"><a href="help.html">Help</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>`);
+top.innerHTML=`<button data-go="menu" aria-label="Menu"><i data-lucide="menu"></i></button><span>${esc(S.profile.studio||"Nodmark")}</span><button data-v="settings" aria-label="Settings"><i data-lucide="settings"></i></button>`;
+tabs.innerHTML=[["@home","house","Home"],["@projects","layout-grid","Projects"],["all","list-checks","Tasks"],["@calendar","calendar","Calendar"],["@approvals","circle-check","Approvals"]].map(([v,i,l])=>`<button data-v="${v}" class="${view===v?"on":""}"><i data-lucide="${i}"></i>${l}</button>`).join("")};
+addEventListener("click",e=>{if(e.target.closest('[data-go="menu"]'))return document.body.classList.toggle("menu");if(!e.target.closest("aside")||e.target.closest("aside [data-v]"))document.body.classList.remove("menu");if(e.target.closest("[data-v]"))scrollTo(0,0)},true);
 }
 </script>
 <script>
