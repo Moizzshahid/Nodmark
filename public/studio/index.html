@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:900px){#app{grid-template-columns:220px minmax(0,1fr)}#panel{position:fixed;right:0;top:0;bottom:0;width:min(380px,92vw);z-index:20;box-shadow:-12px 0 40px #0001}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){#app{display:block;height:100dvh}aside{position:fixed;z-index:30;inset:0 auto 0 0;width:min(290px,85vw);transform:translateX(-105%);transition:transform .18s ease;box-shadow:12px 0 30px #0001}body.menu aside{transform:translateX(0)}#main{height:100dvh;overflow:auto;padding-bottom:72px}#panel{width:100%;top:0;bottom:0}header{padding:9px 14px}.pg{padding:22px 16px 45px}.pg h1,#main>h1{font-size:22px}.stats{gap:8px}.stats .card{padding:12px;min-height:80px}#tabs{position:fixed;z-index:15;bottom:0;left:0;right:0;height:64px;padding:5px 4px calc(5px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;border:0;min-height:48px}#save{display:none}#top{height:48px;display:flex;align-items:center;gap:10px;padding:0 12px}#top span{flex:1}.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
-</style></head><body><div id="app"><aside></aside><section id="main"></section><section id="panel"></section></div><div id="pal" hidden><div><input placeholder="Search tasks or type a new one"><section></section></div></div>
+</style><link rel="stylesheet" href="nodmark-premium.css"></head><body><div id="app"><aside></aside><section id="main"></section><section id="panel"></section></div><div id="pal" hidden><div><input placeholder="Search tasks or type a new one"><section></section></div></div>
 <script type="text/app">
 const K="nodmark-v2",ST=["Backlog","To do","In progress","Client review","Done"],PR=["No priority","Low","Medium","High","Urgent"];
 const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
@@ -226,7 +226,7 @@ const data=r.data?.data||{theme:"light",folders:{General:["My first project"]},t
 saved=r.data?JSON.stringify(data):"";
 localStorage.setItem(KEY,JSON.stringify(data));
 for(const s of document.querySelectorAll('script[type="text/app"]')){const n=document.createElement("script");n.textContent=s.textContent;document.body.append(n)}
-extend();await extra();polish();studio();app2();draw();$id("gate").remove();setInterval(push,2500)}
+extend();await extra();polish();studio();app2();draw();installStudioPulse();draw();$id("gate").remove();setInterval(push,2500)}
 let busy=false;
 async function push(){
 const now=localStorage.getItem(KEY);
@@ -475,4 +475,4 @@ addEventListener("click",e=>{if(e.target.closest('[data-go="menu"]'))return docu
 $id("login").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
 boot().catch(error=>{console.error('Nodmark boot failed',error);$id('msg').textContent='Nodmark could not load. Check your connection and refresh.';$id('login').hidden=true});
 </script>
-</body></html>
+<script src="nodmark-premium.js"></script></body></html>
