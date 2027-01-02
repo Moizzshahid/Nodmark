@@ -226,7 +226,7 @@ const data=r.data?.data||{theme:"light",folders:{General:["My first project"]},t
 saved=r.data?JSON.stringify(data):"";
 localStorage.setItem(KEY,JSON.stringify(data));
 for(const s of document.querySelectorAll('script[type="text/app"]')){const n=document.createElement("script");n.textContent=s.textContent;document.body.append(n)}
-extend();await extra();polish();studio();app2();draw();installStudioPulse();draw();$id("gate").remove();setInterval(push,2500)}
+extend();await extra();polish();studio();app2();installStudioPulse();draw();$id("gate").remove();setInterval(push,2500)}
 let busy=false;
 async function push(){
 const now=localStorage.getItem(KEY);
@@ -471,8 +471,9 @@ tabs.innerHTML=[["@home","house","Home"],["@projects","layout-grid","Projects"],
 addEventListener("click",e=>{if(e.target.closest('[data-go="menu"]'))return document.body.classList.toggle("menu");if(!e.target.closest("aside")||e.target.closest("aside [data-v]"))document.body.classList.remove("menu");if(e.target.closest("[data-v]"))scrollTo(0,0)},true);
 }
 </script>
+<script src="nodmark-premium.js"></script>
 <script>
 $id("login").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
 boot().catch(error=>{console.error('Nodmark boot failed',error);$id('msg').textContent='Nodmark could not load. Check your connection and refresh.';$id('login').hidden=true});
 </script>
-<script src="nodmark-premium.js"></script></body></html>
+</body></html>
