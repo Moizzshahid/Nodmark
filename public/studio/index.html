@@ -37,7 +37,55 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 8px;
 .donut{width:120px;height:120px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(transparent 56%,#000 57%);mask:radial-gradient(transparent 56%,#000 57%)}
 .bars{display:flex;gap:8px;height:120px;align-items:flex-end;text-align:center}.bars>div{flex:1}.bars i{display:block;background:var(--acc);border-radius:5px 5px 2px 2px;min-height:3px}
 .pipe{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;overflow-x:auto}.pipe>div{background:var(--side);border-radius:12px;padding:10px}.pipe .card{margin-top:8px}
-svg.lucide{width:15px;height:15px;vertical-align:-3px;pointer-events:none;stroke-width:1.75}.icon svg{width:44px;height:44px;background:var(--bg);border-radius:12px;padding:8px;border:1px solid var(--line)}h1{font-weight:650}button,input,select{border-radius:8px;min-height:30px}td,th{padding:11px 8px}input[type=checkbox]{min-height:0}</style></head><body><div id="app"><aside></aside><section id="main"></section><section id="panel"></section></div><div id="pal" hidden><div><input placeholder="Search tasks or type a new one"><section></section></div></div>
+svg.lucide{width:15px;height:15px;vertical-align:-3px;pointer-events:none;stroke-width:1.75}.icon svg{width:44px;height:44px;background:var(--bg);border-radius:12px;padding:8px;border:1px solid var(--line)}h1{font-weight:650}button,input,select{border-radius:8px;min-height:30px}td,th{padding:11px 8px}input[type=checkbox]{min-height:0}</style>
+<style id="nodmark-upgrade">
+:root{--bg:#fbfbfa;--side:#f5f5f3;--ink:#242622;--mute:#777a73;--line:#e7e8e3;--hi:#eeefeb;--acc:#526b5a;--red:#b84a42;color-scheme:light}
+:root[data-theme=dark]{--bg:#171916;--side:#1d201c;--ink:#e8eae5;--mute:#a0a59b;--line:#30352e;--hi:#272c26;--acc:#9ab59e;--red:#e17b70;color-scheme:dark}
+html,body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.55}
+#app{grid-template-columns:248px minmax(0,1fr) 320px}
+aside{padding:18px 13px;background:var(--side)}
+aside>b{display:block;padding:7px 10px 20px;font-size:15px;letter-spacing:-.025em;font-weight:700}
+aside button{min-height:34px;padding:7px 10px;border-radius:7px;gap:9px;color:var(--ink);transition:background .12s ease}
+aside button:hover{background:var(--hi)}
+aside button.on{background:var(--hi);font-weight:650}
+aside h4{margin:22px 10px 7px;text-transform:uppercase;letter-spacing:.075em;font-size:10px;font-weight:700;color:var(--mute)}aside .links{margin-top:18px}aside button[data-v="@templates"]{display:none}
+aside .sub{padding-left:27px}
+#main{min-width:0;background:var(--bg)}
+#panel{border-left:1px solid var(--line);background:var(--bg)}
+header{position:sticky;top:0;z-index:5;min-height:54px;padding:10px 26px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header b{font-size:14px;font-weight:650;letter-spacing:-.015em}
+.pg{max-width:1120px;margin:0 auto;padding:28px 30px 64px}
+.pg h1,#main>h1{font-size:25px;line-height:1.25;letter-spacing:-.045em;font-weight:680;margin:4px 0 8px}
+.pg h2{letter-spacing:-.025em}
+h3{font-size:14px;font-weight:650;letter-spacing:-.015em}
+button,input,select,textarea{font-family:inherit;font-size:13px;border-radius:7px;min-height:34px}
+button{transition:background .12s ease,border-color .12s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid color-mix(in srgb,var(--acc) 70%,transparent);outline-offset:2px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:none;padding:17px}
+.r{min-height:43px;border-bottom:1px solid var(--line);border-radius:5px;padding:9px 11px;gap:10px}
+.r:hover,.r.sel{background:var(--hi)}
+.g{margin:23px 0 7px;padding:0 8px;background:transparent;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.055em;text-transform:uppercase}
+.grid,.two,.stats{gap:12px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats .card{min-height:94px}
+.stats big,.kp big{font-size:23px;letter-spacing:-.04em;font-weight:650}
+.doc{min-height:260px;line-height:1.7;border:0;border-top:1px solid var(--line);border-radius:0;padding:20px 2px;background:transparent;font-size:14px}
+#save{right:18px;bottom:14px;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);opacity:1!important;color:var(--mute);font-size:11px}
+.links{display:flex;flex-wrap:wrap;gap:7px;padding:20px 9px 8px;border-top:1px solid var(--line);margin-top:18px}
+.links a{color:var(--mute);font-size:11px;text-decoration:none}
+.links a:hover{color:var(--ink)}
+#top{border-bottom:1px solid var(--line);background:var(--bg)}
+#top span{font-weight:650;letter-spacing:-.02em}
+#tabs{border-top:1px solid var(--line);background:var(--bg)}
+#tabs button{border-radius:7px}
+.cover{height:72px;background:var(--side);border-bottom:1px solid var(--line)}
+.empty{border:1px dashed var(--line);border-radius:9px;padding:24px;color:var(--mute);text-align:center}
+#gate h1{letter-spacing:-.05em;font-size:28px}
+#gate p{color:var(--mute)}
+@media(max-width:900px){#app{grid-template-columns:220px minmax(0,1fr)}#panel{position:fixed;right:0;top:0;bottom:0;width:min(380px,92vw);z-index:20;box-shadow:-12px 0 40px #0001}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#app{display:block;height:100dvh}aside{position:fixed;z-index:30;inset:0 auto 0 0;width:min(290px,85vw);transform:translateX(-105%);transition:transform .18s ease;box-shadow:12px 0 30px #0001}body.menu aside{transform:translateX(0)}#main{height:100dvh;overflow:auto;padding-bottom:72px}#panel{width:100%;top:0;bottom:0}header{padding:9px 14px}.pg{padding:22px 16px 45px}.pg h1,#main>h1{font-size:22px}.stats{gap:8px}.stats .card{padding:12px;min-height:80px}#tabs{position:fixed;z-index:15;bottom:0;left:0;right:0;height:64px;padding:5px 4px calc(5px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;border:0;min-height:48px}#save{display:none}#top{height:48px;display:flex;align-items:center;gap:10px;padding:0 12px}#top span{flex:1}.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style><link rel="stylesheet" href="nodmark-premium.css"></head><body><div id="app"><aside></aside><section id="main"></section><section id="panel"></section></div><div id="pal" hidden><div><input placeholder="Search tasks or type a new one"><section></section></div></div>
 <script type="text/app">
 const K="nodmark-v2",ST=["Backlog","To do","In progress","Client review","Done"],PR=["No priority","Low","Medium","High","Urgent"];
 const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
@@ -178,11 +226,20 @@ const data=r.data?.data||{theme:"light",folders:{General:["My first project"]},t
 saved=r.data?JSON.stringify(data):"";
 localStorage.setItem(KEY,JSON.stringify(data));
 for(const s of document.querySelectorAll('script[type="text/app"]')){const n=document.createElement("script");n.textContent=s.textContent;document.body.append(n)}
-extend();await extra();polish();studio();app2();draw();$id("gate").remove();setInterval(push,2500)}
+extend();await extra();polish();studio();app2();installStudioPulse();draw();$id("gate").remove();setInterval(push,2500)}
 let busy=false;
-async function push(){const now=localStorage.getItem(KEY);if(busy||now===saved)return;busy=true;$id("save").textContent="Saving…";
-const {error}=await sb.from("workspaces").upsert({user_id:UID,data:JSON.parse(now),updated_at:new Date().toISOString()});
-if(!error)saved=now;$id("save").textContent=error?"Not saved, retrying":"Saved";busy=false}
+async function push(){
+const now=localStorage.getItem(KEY);
+if(!UID||busy||now===saved)return;
+busy=true;$id("save").textContent=navigator.onLine?"Saving…":"Offline — changes kept on this device";
+try{
+const payload=JSON.parse(now);
+const {error}=await sb.from("workspaces").upsert({user_id:UID,data:payload,updated_at:new Date().toISOString()});
+if(error)throw error;
+saved=now;$id("save").textContent="All changes saved";
+}catch(error){$id("save").textContent=navigator.onLine?"Save failed — will retry":"Offline — changes kept on this device";console.error("Nodmark save failed",error)}
+finally{busy=false}
+}
 addEventListener("beforeunload",e=>{if(UID&&localStorage.getItem(KEY)!==saved)e.preventDefault()});
 const MB=n=>(n/1048576).toFixed(1)+" MB",used=()=>(FILES||[]).reduce((s,f)=>s+(f.metadata?.size||0),0);
 async function loadFiles(){const {data,error}=await sb.storage.from("studio").list(UID,{limit:200,sortBy:{column:"created_at",order:"desc"}});if(error)return alert("Files didn’t load: "+error.message);FILES=data;draw()}
@@ -190,7 +247,7 @@ function extend(){
 S.files||=[];S.profile||={name:"",studio:""};
 const meter=()=>`<p class="m">${MB(used())} of 50 MB used, 10 MB per file</p><div class="bar" style="max-width:320px"><i style="width:${Math.min(100,used()/524288)}%"></i></div>`;
 views.files=()=>`<h1>Files</h1>${meter()}<div class="f"><select id="fp">${popt()}</select><input type="file" id="up" multiple></div><table><tr><th>Name</th><th>Project</th><th>Size</th><th></th></tr>${(FILES||[]).map((f,i)=>{const x=S.files.find(y=>y.id===f.name);return `<tr><td><i data-lucide="${/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name)?"image":"file-text"}"></i> ${esc(x?.name||f.name)}</td><td>${esc(x?.p||"")}</td><td>${MB(f.metadata?.size||0)}</td><td><button data-z="get" data-i="${i}">Download</button> <button data-z="rm" data-i="${i}">Delete</button></td></tr>`}).join("")}</table>${FILES&&!FILES.length?'<p class="m">Upload a brief, a design or a contract.</p>':""}`;
-const s0=side;side=()=>{s0();$("aside [data-v='@templates']").insertAdjacentHTML("afterend",`<button data-v="@files" class="${view==="@files"?"on":""}"><i data-lucide="folder-open"></i> Files</button>`);$("aside>b").textContent=S.profile.studio||"Nodmark"};
+const s0=side;side=()=>{s0();$("aside [data-v='@time']").insertAdjacentHTML("afterend",`<button data-v="@files" class="${view==="@files"?"on":""}"><i data-lucide="folder-open"></i> Files</button>`);$("aside>b").textContent=S.profile.studio||"Nodmark"};
 const m0=main;main=()=>{if(view!=="settings")return m0();
 $("#main").innerHTML=`<div class="pg" style="max-width:720px"><h1>Settings</h1><h3>Account</h3><div class="card"><div class="props"><span class="m">Email</span><span>${esc(EMAIL)}</span><span class="m">Your name</span><input data-p="name" value="${esc(S.profile.name)}"><span class="m">Studio name</span><input data-p="studio" value="${esc(S.profile.studio)}"><span class="m">Hourly rate, USD</span><input type="number" min="0" data-r value="${+S.rate}"></div></div><h3>Appearance</h3><div class="card"><button data-a="theme">Use ${S.theme==="light"?"dark":"light"} theme</button></div><h3>Storage</h3><div class="card">${meter()}</div><h3>Your data</h3><div class="card"><button data-z="export">Download backup</button> <button data-z="out">Sign out</button></div></div>`};
 document.addEventListener("click",async e=>{if(e.target.closest("[data-v='@files'],[data-v=settings]")&&!FILES)return loadFiles();
@@ -225,7 +282,7 @@ async function extra(){
 S.fmeta||={};S.events||=[];S.pref||={cur:"USD",start:"@home"};S.folders[""]||=[];await loadShares();
 const nb=(v,i,l,cls="",n="")=>`<button data-v="${esc(v)}" class="${cls} ${view===v?"on":""}"><i data-lucide="${i}"></i>${esc(l)}<span class="m">${n}</span></button>`;
 const count=p=>S.tasks.filter(t=>t.p===p&&t.s<4).length;
-side=()=>{$("aside").innerHTML=`<b>${esc(S.profile.studio||"Nodmark")}</b>`+[["@home","house","Home"],["@projects","layout-grid","Projects"],["@clients","users","Clients"],["@approvals","circle-check","Approvals"],["@calendar","calendar","Calendar"],["@invoices","receipt","Invoices"],["@leads","target","Leads"],["@time","timer","Time"],["@files","files","Files"],["@templates","layout-template","Templates"],["all","list-checks","All tasks"]].map(x=>nb(...x)).join("")+`<h4>Folders</h4>${folders().map(f=>nb("@f:"+f,"folder",f)+S.folders[f].map(p=>nb(p,"file",p,"sub",count(p))).join("")).join("")}<h4>Projects</h4>${S.folders[""].map(p=>nb(p,"file",p,"",count(p))).join("")}${nb("@projects","plus","New project or folder")}<h4></h4>${nb("settings","settings","Settings")}`};
+side=()=>{$("aside").innerHTML=`<b>${esc(S.profile.studio||"Nodmark")}</b>`+nb("@home","house","Home")+`<h4>Workspace</h4>`+[["@projects","layout-grid","Projects"],["all","list-checks","All tasks"],["@clients","users","Clients"],["@files","files","Files"],["@calendar","calendar","Calendar"],["@approvals","circle-check","Approvals"]].map(x=>nb(...x)).join("")+`<h4>Business</h4>`+[["@invoices","receipt","Invoices"],["@leads","target","Leads"],["@time","timer","Time tracking"]].map(x=>nb(...x)).join("")+`<h4>Folders</h4>${folders().map(f=>nb("@f:"+f,"folder",f)+S.folders[f].map(p=>nb(p,"file",p,"sub",count(p))).join("")).join("")}${S.folders[""].length?`<h4>Unfiled projects</h4>${S.folders[""].map(p=>nb(p,"file",p,"",count(p))).join("")}`:""}${nb("@projects","plus","New project or folder")}${nb("settings","settings","Settings")}`};
 const home0=views.home;views.home=()=>{const old=home0(),up=S.events.filter(e=>e.d>=day(0)).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,4);
 return `<h1>${new Date().getHours()<12?"Good morning":"Welcome back"}${S.profile.name?", "+esc(S.profile.name):""}</h1><p class="m">${new Date().toLocaleDateString("en",{weekday:"long",day:"numeric",month:"long"})}</p><div class="stats">${[["receipt","To collect",money(S.inv.filter(i=>!i.paid))],["list-checks","Open tasks",S.tasks.filter(t=>t.s<4).length],["circle-check","With clients",SHARES.filter(s=>s.status==="waiting").length],["target","Pipeline, USD",S.leads.filter(l=>l.s<2).reduce((s,l)=>s+l.a,0)]].map(x=>`<div class="card"><i data-lucide="${x[0]}"></i> <span class="m">${x[1]}</span><big>${x[2]}</big></div>`).join("")}</div><div class="two"><div class="card"><h3>Client responses</h3>${shareRows(SHARES.slice(0,4))}</div><div class="card"><h3>Coming up</h3>${up.map(e=>`<div class="r"><span class="t">${esc(e.t)}</span><span class="m">${e.d.slice(5)}</span></div>`).join("")||'<p class="m">No events. Add one in Calendar.</p>'}</div></div>`+old.slice(old.indexOf('<div class="f">'))};
 const newForm=f=>`<form class="f" data-x="np"><input name="p" placeholder="New project name" required maxlength="40">${f===undefined?`<select name="f">${opt([["","No folder"],...folders().map(x=>[x,x])],"")}</select>`:`<input type="hidden" name="f" value="${esc(f)}">`}<button>Create project</button></form>`;
@@ -408,14 +465,15 @@ addEventListener("dragover",e=>{if(e.dataTransfer.types.includes("Files")){e.pre
 addEventListener("dragleave",e=>zone(e)?.classList.remove("over"));
 addEventListener("drop",e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();const input=zone(e)?.querySelector("input[type=file]");if(!input)return toast("Drop files inside the dashed box.");input.files=e.dataTransfer.files;input.dispatchEvent(new Event("change",{bubbles:true}))});
 const top=document.createElement("div");top.id="top";const tabs=document.createElement("nav");tabs.id="tabs";document.body.prepend(top);document.body.append(tabs);
-const side2=side;side=()=>{side2();$("aside").insertAdjacentHTML("beforeend",`<div class="links"><a href="help.html">Help</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>`);
+const side2=side;side=()=>{side2();const seen=new Set();$("aside").querySelectorAll("button[data-v]").forEach(b=>{const v=b.dataset.v;if(seen.has(v))b.remove();else seen.add(v)});$("aside").querySelectorAll("button[data-v='@templates']").forEach(b=>b.remove());$("aside").insertAdjacentHTML("beforeend",`<div class="links"><a href="help.html">Help</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>`);
 top.innerHTML=`<button data-go="menu" aria-label="Menu"><i data-lucide="menu"></i></button><span>${esc(S.profile.studio||"Nodmark")}</span><button data-v="settings" aria-label="Settings"><i data-lucide="settings"></i></button>`;
 tabs.innerHTML=[["@home","house","Home"],["@projects","layout-grid","Projects"],["all","list-checks","Tasks"],["@calendar","calendar","Calendar"],["@approvals","circle-check","Approvals"]].map(([v,i,l])=>`<button data-v="${v}" class="${view===v?"on":""}"><i data-lucide="${i}"></i>${l}</button>`).join("")};
 addEventListener("click",e=>{if(e.target.closest('[data-go="menu"]'))return document.body.classList.toggle("menu");if(!e.target.closest("aside")||e.target.closest("aside [data-v]"))document.body.classList.remove("menu");if(e.target.closest("[data-v]"))scrollTo(0,0)},true);
 }
 </script>
+<script src="nodmark-premium.js"></script>
 <script>
 $id("login").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
-boot();
+boot().catch(error=>{console.error('Nodmark boot failed',error);$id('msg').textContent='Nodmark could not load. Check your connection and refresh.';$id('login').hidden=true});
 </script>
 </body></html>
